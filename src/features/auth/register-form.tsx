@@ -1,0 +1,58 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { Field, FormMessage } from "@/components/ui/form";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { initialActionState } from "@/lib/action-state";
+import { register } from "./actions";
+
+export function RegisterForm() {
+  const [state, action] = useActionState(register, initialActionState);
+
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <FormMessage state={state} />
+      <Field
+        label="Nome"
+        name="name"
+        autoComplete="name"
+        required
+        errors={state.fieldErrors?.name}
+      />
+      <Field
+        label="E-mail"
+        name="email"
+        type="email"
+        autoComplete="email"
+        required
+        errors={state.fieldErrors?.email}
+      />
+      <Field
+        label="Curso"
+        name="course"
+        placeholder="Ex.: Engenharia de Computação"
+        errors={state.fieldErrors?.course}
+      />
+      <Field
+        label="Senha"
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        hint="Pelo menos 8 caracteres."
+        required
+        minLength={8}
+        errors={state.fieldErrors?.password}
+      />
+      <SubmitButton pendingLabel="Criando conta…" className="mt-2 w-full py-2.5">
+        Criar conta
+      </SubmitButton>
+      <p className="text-center text-sm text-ink-soft">
+        Já tem conta?{" "}
+        <Link href="/entrar" className="font-semibold text-violet hover:underline">
+          Entrar
+        </Link>
+      </p>
+    </form>
+  );
+}

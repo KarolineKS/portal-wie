@@ -1,0 +1,40 @@
+import "server-only";
+import { desc, eq, sql } from "drizzle-orm";
+import { getDb } from "@/db";
+import { pointEntries, users } from "@/db/schema";
+
+export const pointsTotal = sql<number>`coalesce(sum(${pointEntries.amount}), 0)::int`;
+
+export async function getUserPoints(userId: string) {
+  const [row] = await getDb()
+    .select({ total: pointsTotal })
+    .from(pointEntries)
+    .where(eq(pointEntries.userId, userId));
+  return row?.total ?? 0;
+}
+
+export async function getPointHistory(userId: string, limit = 20) {
+  return getDb()
+    .select({
+      id: pointEntries.id,
+      amount: pointEntries.amount,
+      reason: pointEntries.reason,
+      createdAt: pointEntries.createdAt,
+    })
+    .from(pointEntries)
+    .where(eq(pointEntries.userId, userId))
+    .orderBy(desc(pointEntries.createdAt))
+    .limit(limit);
+}
+
+/** Ranking das participantes (administradoras ficam de fora). */
+export async function getRanking(limit = 100) {
+  return getDb()
+    .select({ id: users.id, name: users.name, course: users.course, total: pointsTotal })
+    .from(users)
+    .leftJoin(pointEntries, eq(pointEntries.userId, users.id))
+    .where(eq(users.role, "member"))
+    .groupBy(users.id)
+    .orderBy(desc(pointsTotal), users.name)
+    .limit(limit);
+}
