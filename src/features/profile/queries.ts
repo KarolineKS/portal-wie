@@ -13,6 +13,8 @@ const publicProfile = {
   lattesUrl: users.lattesUrl,
   githubUrl: users.githubUrl,
   websiteUrl: users.websiteUrl,
+  avatarKey: users.avatarKey,
+  role: users.role,
   createdAt: users.createdAt,
 };
 
