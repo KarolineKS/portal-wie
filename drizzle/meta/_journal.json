@@ -36,6 +36,13 @@
       "when": 1796937838639,
       "tag": "0004_enable_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796940776196,
+      "tag": "0005_profile_links",
+      "breakpoints": true
     }
   ]
 }
