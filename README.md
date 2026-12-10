@@ -85,6 +85,10 @@ O portal acessa o banco direto pelo servidor e não usa a API REST do Supabase. 
 
 Os uploads ficam no disco local (`UPLOAD_DIR`). Isso funciona num servidor com disco persistente (VPS, Docker com volume, Railway, Render). Em hospedagem serverless como a Vercel, o disco não persiste: troque a implementação de `src/lib/storage.ts` por S3, Cloudflare R2 ou Vercel Blob mantendo as mesmas três funções.
 
+## Documentação técnica
+
+Arquitetura, modelo de dados, segurança, testes, operação e decisões de arquitetura estão em [docs/](docs/README.md).
+
 ## Contribuindo
 
 Veja [CONTRIBUTING.md](CONTRIBUTING.md): Gitflow, Conventional Commits e checklist de PR.
