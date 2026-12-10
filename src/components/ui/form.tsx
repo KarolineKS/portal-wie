@@ -6,6 +6,8 @@ export const inputClass =
 type FieldProps = {
   label: string;
   name: string;
+  /** Use quando dois formulários na mesma página têm campos com o mesmo nome. */
+  id?: string;
   hint?: string;
   errors?: string[];
   className?: string;
@@ -13,16 +15,25 @@ type FieldProps = {
 } & React.InputHTMLAttributes<HTMLInputElement>;
 
 /** Campo com label, dica e erro. Passe `children` para usar outro controle (select, textarea). */
-export function Field({ label, name, hint, errors, className, children, ...input }: FieldProps) {
-  const describedBy = errors?.length ? `${name}-error` : hint ? `${name}-hint` : undefined;
+export function Field({
+  label,
+  name,
+  id = name,
+  hint,
+  errors,
+  className,
+  children,
+  ...input
+}: FieldProps) {
+  const describedBy = errors?.length ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={name} className="text-sm font-medium text-ink">
+      <label htmlFor={id} className="text-sm font-medium text-ink">
         {label}
       </label>
       {children ?? (
         <input
-          id={name}
+          id={id}
           name={name}
           aria-invalid={errors?.length ? true : undefined}
           aria-describedby={describedBy}
@@ -31,12 +42,12 @@ export function Field({ label, name, hint, errors, className, children, ...input
         />
       )}
       {hint && !errors?.length && (
-        <p id={`${name}-hint`} className="text-xs text-ink-soft">
+        <p id={`${id}-hint`} className="text-xs text-ink-soft">
           {hint}
         </p>
       )}
       {errors?.map((e) => (
-        <p key={e} id={`${name}-error`} className="text-xs text-danger">
+        <p key={e} id={`${id}-error`} className="text-xs text-danger">
           {e}
         </p>
       ))}

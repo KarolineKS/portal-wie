@@ -46,6 +46,7 @@ export function MaterialForm({ action, maxMb }: Props) {
       <Field
         label="Título"
         name="title"
+        id="material-title"
         required
         placeholder="Ex.: Slides da aula"
         errors={e.title}
@@ -54,11 +55,12 @@ export function MaterialForm({ action, maxMb }: Props) {
         <Field
           label="Arquivo"
           name="file"
+          id="material-file"
           hint={`Até ${maxMb} MB. Aceita ${ALLOWED_EXTENSIONS.join(", ")}.`}
           errors={e.file}
         >
           <input
-            id="file"
+            id="material-file"
             name="file"
             type="file"
             required
@@ -67,7 +69,15 @@ export function MaterialForm({ action, maxMb }: Props) {
           />
         </Field>
       ) : (
-        <Field label="Link" name="url" type="url" required placeholder="https://…" errors={e.url} />
+        <Field
+          label="Link"
+          name="url"
+          id="material-url"
+          type="url"
+          required
+          placeholder="https://…"
+          errors={e.url}
+        />
       )}
       <SubmitButton pendingLabel="Enviando…" className="self-start">
         Adicionar material
