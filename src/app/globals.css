@@ -10,13 +10,31 @@
   --color-night: #0b0c2a;
   --color-night-2: #15174d;
   --color-mist: #f5f4fb;
-  --color-line: #dddaf0;
+  --color-line: #e6e3f2;
   --color-danger: #c2334d;
   --color-success: #2f8a5b;
+
+  --shadow-soft: 0 1px 2px rgb(27 30 92 / 0.04), 0 6px 20px -8px rgb(27 30 92 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(27 30 92 / 0.04), 0 18px 40px -16px rgb(61 40 160 / 0.28);
+  --shadow-glow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 80px -20px rgb(91 63 196 / 0.55);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
 
   --font-sans: var(--font-body);
   --font-display: var(--font-display-face);
   --font-mono: var(--font-mono-face);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 @layer base {
@@ -25,6 +43,15 @@
   }
   body {
     @apply bg-mist font-sans text-ink antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-iris;
@@ -84,4 +111,12 @@
     linear-gradient(to bottom, rgb(91 63 196 / 0.06) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+}
+
+/* Borda em gradiente para cartões de destaque. */
+@utility gradient-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(white, white) padding-box,
+    linear-gradient(135deg, rgb(61 99 221 / 0.45), rgb(180 54 201 / 0.45)) border-box;
 }
