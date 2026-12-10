@@ -29,6 +29,13 @@
       "when": 1796913803022,
       "tag": "0003_raffles",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796937838639,
+      "tag": "0004_enable_rls",
+      "breakpoints": true
     }
   ]
 }
