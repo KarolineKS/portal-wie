@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Só no `next dev`: tira o selo do Next de cima dos botões de salvar, que ficam à esquerda.
+  devIndicators: { position: "bottom-right" },
   experimental: {
     // Uploads de materiais passam por Server Actions e pelo proxy.
     serverActions: { bodySizeLimit: "25mb" },
