@@ -3,15 +3,16 @@
 import { useActionState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { type ActionState, initialActionState } from "@/lib/action-state";
+import { type ActionState, fieldDefault, initialActionState } from "@/lib/action-state";
 
 export type EventFormValues = {
   title: string;
   description: string;
   location: string;
   meetingUrl: string;
-  startsAt: string;
-  endsAt: string;
+  date: string;
+  startTime: string;
+  endTime: string;
   points: number;
   checkinCode: string;
 };
@@ -22,9 +23,10 @@ type Props = {
   submitLabel: string;
 };
 
-export function EventForm({ action, defaults = {}, submitLabel }: Props) {
+export function EventForm({ action, defaults = { points: 10 }, submitLabel }: Props) {
   const [state, formAction] = useActionState(action, initialActionState);
   const e = state.fieldErrors ?? {};
+  const v = (name: keyof EventFormValues) => fieldDefault(state, name, defaults[name]);
 
   return (
     <form action={formAction} className="grid gap-4 sm:grid-cols-2">
@@ -34,32 +36,44 @@ export function EventForm({ action, defaults = {}, submitLabel }: Props) {
       <Field
         label="Título"
         name="title"
-        defaultValue={defaults.title}
+        defaultValue={v("title")}
         required
         errors={e.title}
         className="sm:col-span-2"
       />
-      <Field
-        label="Início"
-        name="startsAt"
-        type="datetime-local"
-        defaultValue={defaults.startsAt}
-        required
-        errors={e.startsAt}
-      />
-      <Field
-        label="Fim"
-        name="endsAt"
-        type="datetime-local"
-        defaultValue={defaults.endsAt}
-        required
-        errors={e.endsAt}
-      />
+      <div className="grid gap-4 sm:col-span-2 sm:grid-cols-3">
+        <Field
+          label="Data"
+          name="date"
+          type="date"
+          min="2020-01-01"
+          max="2100-12-31"
+          defaultValue={v("date")}
+          required
+          errors={e.date}
+        />
+        <Field
+          label="Começa às"
+          name="startTime"
+          type="time"
+          defaultValue={v("startTime")}
+          required
+          errors={e.startTime}
+        />
+        <Field
+          label="Termina às"
+          name="endTime"
+          type="time"
+          defaultValue={v("endTime")}
+          required
+          errors={e.endTime}
+        />
+      </div>
       <Field
         label="Local"
         name="location"
         placeholder="Sala 204, Bloco B · ou Online"
-        defaultValue={defaults.location}
+        defaultValue={v("location")}
         errors={e.location}
       />
       <Field
@@ -67,7 +81,7 @@ export function EventForm({ action, defaults = {}, submitLabel }: Props) {
         name="meetingUrl"
         type="url"
         placeholder="https://meet.google.com/…"
-        defaultValue={defaults.meetingUrl}
+        defaultValue={v("meetingUrl")}
         errors={e.meetingUrl}
       />
       <Field
@@ -76,7 +90,7 @@ export function EventForm({ action, defaults = {}, submitLabel }: Props) {
         type="number"
         min={0}
         max={1000}
-        defaultValue={defaults.points ?? 10}
+        defaultValue={v("points")}
         required
         errors={e.points}
       />
@@ -85,7 +99,7 @@ export function EventForm({ action, defaults = {}, submitLabel }: Props) {
         name="checkinCode"
         placeholder="Deixe vazio para não usar"
         hint="As participantes digitam este código na aula. Dá para gerar um aleatório depois de salvar."
-        defaultValue={defaults.checkinCode}
+        defaultValue={v("checkinCode")}
         errors={e.checkinCode}
         className="font-mono"
       />
@@ -94,7 +108,7 @@ export function EventForm({ action, defaults = {}, submitLabel }: Props) {
           id="description"
           name="description"
           rows={6}
-          defaultValue={defaults.description}
+          defaultValue={v("description")}
           className={inputClass}
         />
       </Field>

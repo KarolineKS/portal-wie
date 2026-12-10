@@ -61,8 +61,9 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
                 description: event.description ?? "",
                 location: event.location ?? "",
                 meetingUrl: event.meetingUrl ?? "",
-                startsAt: toLocalInputValue(event.startsAt),
-                endsAt: toLocalInputValue(event.endsAt),
+                date: toLocalInputValue(event.startsAt).slice(0, 10),
+                startTime: toLocalInputValue(event.startsAt).slice(11),
+                endTime: toLocalInputValue(event.endsAt).slice(11),
                 points: event.points,
                 checkinCode: event.checkinCode ?? "",
               }}
