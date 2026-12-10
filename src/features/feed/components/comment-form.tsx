@@ -3,7 +3,7 @@
 import { useActionState, useRef } from "react";
 import { inputClass } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { type ActionState, initialActionState } from "@/lib/action-state";
+import { type ActionState, fieldDefault, initialActionState } from "@/lib/action-state";
 import { addComment } from "../actions";
 
 export function CommentForm({ postId }: { postId: string }) {
@@ -22,6 +22,7 @@ export function CommentForm({ postId }: { postId: string }) {
       <input
         id={`comment-${postId}`}
         name="content"
+        defaultValue={fieldDefault(state, "content")}
         required
         maxLength={1000}
         placeholder="Comentar…"

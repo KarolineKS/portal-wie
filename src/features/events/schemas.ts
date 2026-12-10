@@ -3,15 +3,8 @@ import { parseLocalDateTime } from "@/lib/dates";
 import { httpUrl } from "@/lib/validation";
 import { normalizeCode } from "./rules";
 
-const localDateTime = (label: string) =>
-  z.string({ error: `Informe ${label}.` }).transform((value, ctx) => {
-    const date = parseLocalDateTime(value);
-    if (!date) {
-      ctx.addIssue({ code: "custom", message: `Data inválida em ${label}.` });
-      return z.NEVER;
-    }
-    return date;
-  });
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^\d{2}:\d{2}$/;
 
 export const eventSchema = z
   .object({
@@ -19,8 +12,9 @@ export const eventSchema = z
     description: z.string().trim().max(5000).optional(),
     location: z.string().trim().max(200).optional(),
     meetingUrl: httpUrl("Link inválido.").optional(),
-    startsAt: localDateTime("o início"),
-    endsAt: localDateTime("o fim"),
+    date: z.string({ error: "Escolha a data." }).regex(DATE_RE, "Escolha a data."),
+    startTime: z.string({ error: "Informe a hora de início." }).regex(TIME_RE, "Hora inválida."),
+    endTime: z.string({ error: "Informe a hora de término." }).regex(TIME_RE, "Hora inválida."),
     points: z.coerce
       .number({ error: "Informe os pontos." })
       .int("Use um número inteiro.")
@@ -32,9 +26,22 @@ export const eventSchema = z
       .pipe(z.string().regex(/^[A-Z0-9]{4,12}$/, "Use de 4 a 12 letras ou números."))
       .optional(),
   })
-  .refine((e) => e.endsAt > e.startsAt, {
-    path: ["endsAt"],
-    message: "O fim precisa ser depois do início.",
+  .transform(({ date, startTime, endTime, ...rest }, ctx) => {
+    const startsAt = parseLocalDateTime(`${date}T${startTime}`);
+    const endsAt = parseLocalDateTime(`${date}T${endTime}`);
+    if (!startsAt || !endsAt) {
+      ctx.addIssue({ code: "custom", path: ["date"], message: "Data inválida." });
+      return z.NEVER;
+    }
+    if (endsAt <= startsAt) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["endTime"],
+        message: "O término precisa ser depois do início.",
+      });
+      return z.NEVER;
+    }
+    return { ...rest, startsAt, endsAt };
   });
 
 export type EventInput = z.infer<typeof eventSchema>;

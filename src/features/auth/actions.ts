@@ -13,7 +13,8 @@ import { loginSchema, registerSchema } from "./schemas";
 export async function login(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const data = formToObject(formData);
   const parsed = loginSchema.safeParse(data);
-  if (!parsed.success) return fromZodError(parsed.error);
+  const echo = { email: data.email };
+  if (!parsed.success) return fromZodError(parsed.error, echo);
 
   const [user] = await getDb()
     .select({ id: users.id, passwordHash: users.passwordHash })
@@ -22,15 +23,16 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
     .limit(1);
 
   const ok = await verifyPassword(parsed.data.password, user?.passwordHash ?? DUMMY_HASH);
-  if (!user || !ok) return { error: "E-mail ou senha incorretos." };
+  if (!user || !ok) return { error: "E-mail ou senha incorretos.", values: echo };
 
   await createSession(user.id);
   redirect(safeNextPath(data.next));
 }
 
 export async function register(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const parsed = registerSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return fromZodError(parsed.error);
+  const values = formToObject(formData);
+  const parsed = registerSchema.safeParse(values);
+  if (!parsed.success) return fromZodError(parsed.error, { ...values, password: undefined });
   const { name, email, password, course } = parsed.data;
 
   const db = getDb();
@@ -43,6 +45,7 @@ export async function register(_prev: ActionState, formData: FormData): Promise<
     return {
       error: "Já existe uma conta com esse e-mail.",
       fieldErrors: { email: ["Já cadastrado."] },
+      values: { ...values, password: undefined },
     };
   }
 

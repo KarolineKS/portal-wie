@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { type ActionState, initialActionState } from "@/lib/action-state";
+import { type ActionState, fieldDefault, initialActionState } from "@/lib/action-state";
 import { ALLOWED_EXTENSIONS } from "@/lib/uploads";
 
 type Props = {
@@ -46,6 +46,7 @@ export function MaterialForm({ action, maxMb }: Props) {
       <Field
         label="Título"
         name="title"
+        defaultValue={fieldDefault(state, "title")}
         id="material-title"
         required
         placeholder="Ex.: Slides da aula"
@@ -72,6 +73,7 @@ export function MaterialForm({ action, maxMb }: Props) {
         <Field
           label="Link"
           name="url"
+          defaultValue={fieldDefault(state, "url")}
           id="material-url"
           type="url"
           required

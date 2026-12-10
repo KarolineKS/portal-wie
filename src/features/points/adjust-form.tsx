@@ -3,7 +3,7 @@
 import { useActionState, useRef } from "react";
 import { inputBaseClass } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { type ActionState, initialActionState } from "@/lib/action-state";
+import { type ActionState, fieldDefault, initialActionState } from "@/lib/action-state";
 import { adjustPoints } from "./actions";
 
 export function AdjustPointsForm({ userId }: { userId: string }) {
@@ -20,6 +20,7 @@ export function AdjustPointsForm({ userId }: { userId: string }) {
       <input type="hidden" name="userId" value={userId} />
       <input
         name="amount"
+        defaultValue={fieldDefault(state, "amount")}
         type="number"
         required
         placeholder="+10"
@@ -28,6 +29,7 @@ export function AdjustPointsForm({ userId }: { userId: string }) {
       />
       <input
         name="reason"
+        defaultValue={fieldDefault(state, "reason")}
         required
         placeholder="Motivo"
         aria-label="Motivo"

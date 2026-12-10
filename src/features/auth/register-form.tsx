@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Field, FormMessage } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { initialActionState } from "@/lib/action-state";
+import { fieldDefault, initialActionState } from "@/lib/action-state";
 import { register } from "./actions";
 
 export function RegisterForm() {
@@ -16,6 +16,7 @@ export function RegisterForm() {
       <Field
         label="Nome"
         name="name"
+        defaultValue={fieldDefault(state, "name")}
         autoComplete="name"
         required
         errors={state.fieldErrors?.name}
@@ -23,6 +24,7 @@ export function RegisterForm() {
       <Field
         label="E-mail"
         name="email"
+        defaultValue={fieldDefault(state, "email")}
         type="email"
         autoComplete="email"
         required
@@ -31,6 +33,7 @@ export function RegisterForm() {
       <Field
         label="Curso"
         name="course"
+        defaultValue={fieldDefault(state, "course")}
         placeholder="Ex.: Engenharia de Computação"
         errors={state.fieldErrors?.course}
       />
