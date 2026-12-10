@@ -1,0 +1,67 @@
+"use server";
+
+import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { getDb } from "@/db";
+import { materials } from "@/db/schema";
+import { type ActionState, formToObject, fromZodError } from "@/lib/action-state";
+import { requireAdmin } from "@/lib/dal";
+import { UploadError, deleteUpload, saveUpload } from "@/lib/storage";
+import { idSchema } from "@/features/events/schemas";
+import { materialSchema } from "./schemas";
+
+/** Adiciona material a um evento, ou documento geral quando `eventId` é null. */
+export async function addMaterial(
+  eventId: string | null,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+  const targetEventId = eventId === null ? null : idSchema.parse(eventId);
+
+  const parsed = materialSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return fromZodError(parsed.error);
+
+  if (parsed.data.kind === "link") {
+    await getDb().insert(materials).values({
+      eventId: targetEventId,
+      title: parsed.data.title,
+      kind: "link",
+      url: parsed.data.url,
+    });
+  } else {
+    const file = formData.get("file");
+    if (!(file instanceof File) || file.size === 0) {
+      return { error: "Escolha um arquivo.", fieldErrors: { file: ["Escolha um arquivo."] } };
+    }
+    try {
+      const saved = await saveUpload(file);
+      await getDb().insert(materials).values({
+        eventId: targetEventId,
+        title: parsed.data.title,
+        kind: "file",
+        fileKey: saved.key,
+        fileName: saved.fileName,
+        mimeType: saved.mimeType,
+        sizeBytes: saved.sizeBytes,
+      });
+    } catch (error) {
+      if (error instanceof UploadError)
+        return { error: error.message, fieldErrors: { file: [error.message] } };
+      throw error;
+    }
+  }
+
+  revalidatePath("/", "layout");
+  return { success: "Material adicionado." };
+}
+
+export async function deleteMaterial(materialId: string) {
+  await requireAdmin();
+  const [removed] = await getDb()
+    .delete(materials)
+    .where(eq(materials.id, idSchema.parse(materialId)))
+    .returning({ fileKey: materials.fileKey });
+  if (removed?.fileKey) await deleteUpload(removed.fileKey);
+  revalidatePath("/", "layout");
+}
