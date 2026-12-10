@@ -15,7 +15,8 @@ export function PageHeader({
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
         {eyebrow && (
-          <p className="mb-2 font-mono text-[11px] font-semibold tracking-[0.2em] text-violet uppercase">
+          <p className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.2em] text-violet uppercase">
+            <span aria-hidden className="h-px w-6 bg-linear-90 from-iris to-orchid" />
             {eyebrow}
           </p>
         )}
@@ -30,7 +31,7 @@ export function PageHeader({
 }
 
 const cardTones = {
-  default: "border-line bg-white",
+  default: "border-line bg-white shadow-soft",
   ink: "border-transparent bg-night text-white",
   brand: "brand-band border-transparent text-white",
   danger: "border-danger/30 bg-white",
@@ -46,11 +47,7 @@ export function Card({
   tone?: keyof typeof cardTones;
   children: React.ReactNode;
 }) {
-  return (
-    <div className={cn("rounded-2xl border p-5 shadow-xs", cardTones[tone], className)}>
-      {children}
-    </div>
-  );
+  return <div className={cn("rounded-2xl border p-5", cardTones[tone], className)}>{children}</div>;
 }
 
 export function SectionTitle({
@@ -84,7 +81,7 @@ export function Stat({
   hint?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-5">
+    <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
       <div className="flex items-center justify-between text-sm text-ink-soft">
         {label}
         {icon && (

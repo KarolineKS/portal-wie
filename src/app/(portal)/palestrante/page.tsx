@@ -21,7 +21,7 @@ export default async function SpeakerHomePage() {
     <li>
       <Link
         href={`/palestrante/${t.id}`}
-        className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-3 pr-4 hover:border-violet/40 hover:shadow-md hover:shadow-violet/5"
+        className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-3 pr-4 shadow-soft hover:border-violet/40 hover:shadow-lift"
       >
         <DateTile date={t.startsAt} />
         <span className="min-w-0 flex-1">

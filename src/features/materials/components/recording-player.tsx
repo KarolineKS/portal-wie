@@ -6,7 +6,7 @@ import { videoEmbedUrl } from "../video";
 export function RecordingPlayer({ title, url }: { title: string; url: string }) {
   const embed = videoEmbedUrl(url);
   return (
-    <figure className="overflow-hidden rounded-2xl border border-line bg-white">
+    <figure className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
       {embed ? (
         <div className="aspect-video bg-ink">
           <iframe

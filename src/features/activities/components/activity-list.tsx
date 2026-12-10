@@ -14,7 +14,7 @@ export function ActivityList({ items, now }: { items: UserActivity[]; now: Date 
           <li key={a.id}>
             <Link
               href={`/atividades/${a.id}`}
-              className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-4 transition hover:border-violet/40 hover:shadow-md hover:shadow-violet/5"
+              className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-4 shadow-soft transition hover:border-violet/40 hover:shadow-lift"
             >
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet/10 text-violet">
                 <ClipboardList className="size-5" aria-hidden />

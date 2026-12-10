@@ -9,7 +9,9 @@ import {
   Video,
 } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import mark from "../../../../public/brand/mark.png";
 import { buttonClass } from "@/components/ui/button";
 import { Badge, EmptyState, SectionTitle, Stat } from "@/components/ui/layout";
 import { DateTile } from "@/features/events/components/date-tile";
@@ -140,7 +142,7 @@ export default async function DashboardPage() {
                       href={materialHref(m)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-full items-start gap-3 rounded-2xl border border-line bg-white p-4 hover:border-violet/40"
+                      className="flex h-full items-start gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft hover:border-violet/40"
                     >
                       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet/10 text-violet">
                         {m.kind === "recording" ? (
@@ -189,7 +191,7 @@ export default async function DashboardPage() {
               Últimos pontos
             </h2>
             {history.length ? (
-              <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
+              <ul className="divide-y divide-line rounded-2xl border border-line bg-white shadow-soft">
                 {history.map((h) => (
                   <li
                     key={h.id}
@@ -240,8 +242,17 @@ function NextEventHero({
   return (
     <section
       aria-label="Próximo evento"
-      className="relative overflow-hidden rounded-3xl bg-night p-6 text-white sm:p-8"
+      className="relative overflow-hidden rounded-3xl bg-night p-6 text-white shadow-glow sm:p-8"
     >
+      <div aria-hidden className="absolute inset-0 pixel-grid opacity-50" />
+      <Image
+        src={mark}
+        alt=""
+        width={260}
+        height={260}
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 -right-16 hidden size-64 -translate-y-1/2 rounded-full opacity-25 blur-[1px] lg:block"
+      />
       <div
         aria-hidden
         className="absolute -top-24 -right-16 size-80 rounded-full bg-violet/40 blur-3xl"
@@ -250,7 +261,7 @@ function NextEventHero({
         aria-hidden
         className="absolute -bottom-28 left-1/3 size-72 rounded-full bg-orchid/25 blur-3xl"
       />
-      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
+      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center lg:pr-40">
         <DateTile date={event.startsAt} tone="dark" className="w-20" />
         <div className="min-w-0 flex-1">
           <p className="font-mono text-[11px] tracking-[0.2em] text-gold uppercase">

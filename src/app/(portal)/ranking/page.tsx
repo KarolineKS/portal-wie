@@ -115,7 +115,7 @@ export default async function RankingPage() {
             </ol>
           </section>
 
-          <ol className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+          <ol className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
             {ranking.map((row) => (
               <li
                 key={row.id}

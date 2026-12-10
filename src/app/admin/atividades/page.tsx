@@ -35,7 +35,7 @@ export default async function AdminActivitiesPage() {
             <li key={a.id}>
               <Link
                 href={`/admin/atividades/${a.id}`}
-                className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-4 hover:border-violet/40"
+                className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-4 shadow-soft hover:border-violet/40"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-display font-bold">{a.title}</span>
