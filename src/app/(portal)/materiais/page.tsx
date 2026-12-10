@@ -35,7 +35,7 @@ export default async function MaterialsPage() {
       />
       {general.length > 0 && (
         <section aria-labelledby="documentos" className="mb-10">
-          <h2 id="documentos" className="font-display mb-4 text-xl font-bold">
+          <h2 id="documentos" className="mb-4 font-display text-xl font-bold">
             Documentos gerais
           </h2>
           <MaterialList items={general} />
@@ -52,11 +52,11 @@ export default async function MaterialsPage() {
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
               <Link
                 href={`/eventos/${eventId}`}
-                className="font-display hover:text-violet text-lg font-bold"
+                className="font-display text-lg font-bold hover:text-violet"
               >
                 {group.title}
               </Link>
-              <span className="text-ink-soft font-mono text-xs">{formatDate(group.startsAt)}</span>
+              <span className="font-mono text-xs text-ink-soft">{formatDate(group.startsAt)}</span>
             </div>
             <MaterialList items={group.items} />
           </section>

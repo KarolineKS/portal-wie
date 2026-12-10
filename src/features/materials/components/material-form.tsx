@@ -29,7 +29,7 @@ export function MaterialForm({ action, maxMb }: Props) {
         {(["file", "link"] as const).map((k) => (
           <label
             key={k}
-            className="border-line has-checked:border-iris has-checked:bg-iris/10 flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm"
+            className="flex cursor-pointer items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm has-checked:border-iris has-checked:bg-iris/10"
           >
             <input
               type="radio"
@@ -63,7 +63,7 @@ export function MaterialForm({ action, maxMb }: Props) {
             type="file"
             required
             accept={ALLOWED_EXTENSIONS.map((x) => `.${x}`).join(",")}
-            className={`${inputClass} file:bg-mist file:mr-3 file:rounded-full file:border-0 file:px-3 file:py-1 file:text-sm`}
+            className={`${inputClass} file:mr-3 file:rounded-full file:border-0 file:bg-mist file:px-3 file:py-1 file:text-sm`}
           />
         </Field>
       ) : (

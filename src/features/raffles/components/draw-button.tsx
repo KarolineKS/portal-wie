@@ -23,7 +23,7 @@ export function DrawButton({
         >
           Sortear agora
         </SubmitButton>
-        <span className="text-ink-soft text-sm">{eligibleCount} participante(s) concorrendo</span>
+        <span className="text-sm text-ink-soft">{eligibleCount} participante(s) concorrendo</span>
       </div>
       <FormMessage state={state} />
     </form>

@@ -20,7 +20,7 @@ export default async function RankingPage() {
       {ranking.length === 0 ? (
         <EmptyState title="Ninguém pontuou ainda" />
       ) : (
-        <ol className="divide-line border-line divide-y overflow-hidden rounded-2xl border bg-white">
+        <ol className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
           {ranking.map((row, index) => (
             <li
               key={row.id}
@@ -40,11 +40,11 @@ export default async function RankingPage() {
                   {row.id === user.id && <span className="text-violet"> (você)</span>}
                 </span>
                 {row.course && (
-                  <span className="text-ink-soft block truncate text-xs">{row.course}</span>
+                  <span className="block truncate text-xs text-ink-soft">{row.course}</span>
                 )}
               </span>
-              <span className="text-ink font-mono font-semibold">
-                {row.total} <span className="text-ink-soft text-xs">pts</span>
+              <span className="font-mono font-semibold text-ink">
+                {row.total} <span className="text-xs text-ink-soft">pts</span>
               </span>
             </li>
           ))}

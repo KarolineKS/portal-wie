@@ -36,8 +36,8 @@ export function AdjustPointsForm({ userId }: { userId: string }) {
       <SubmitButton variant="secondary" pendingLabel="…">
         Lançar
       </SubmitButton>
-      {error && <p className="text-danger w-full text-xs">{error}</p>}
-      {state.success && <p className="text-success w-full text-xs">{state.success}</p>}
+      {error && <p className="w-full text-xs text-danger">{error}</p>}
+      {state.success && <p className="w-full text-xs text-success">{state.success}</p>}
     </form>
   );
 }

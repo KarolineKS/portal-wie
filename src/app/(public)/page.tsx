@@ -36,13 +36,13 @@ export default function HomePage() {
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 sm:px-6">
         <section className="py-16 sm:py-24">
-          <p className="text-violet font-mono text-xs tracking-[0.25em] uppercase">
+          <p className="font-mono text-xs tracking-[0.25em] text-violet uppercase">
             IEEE Women in Engineering
           </p>
-          <h1 className="font-display mt-4 max-w-3xl text-5xl leading-[1.05] font-extrabold tracking-tight sm:text-7xl">
+          <h1 className="mt-4 max-w-3xl font-display text-5xl leading-[1.05] font-extrabold tracking-tight sm:text-7xl">
             Engenharia se aprende <span className="brand-gradient-text">junto.</span>
           </h1>
-          <p className="text-ink-soft mt-6 max-w-xl text-lg">
+          <p className="mt-6 max-w-xl text-lg text-ink-soft">
             O portal da WIE Vision Academy reúne a agenda dos eventos, os materiais das aulas, a sua
             pontuação e a comunidade das participantes.
           </p>
@@ -57,12 +57,12 @@ export default function HomePage() {
         </section>
         <section
           aria-label="O que tem no portal"
-          className="border-line bg-line grid gap-px overflow-hidden rounded-2xl border sm:grid-cols-2 lg:grid-cols-5"
+          className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-5"
         >
           {features.map((f) => (
             <div key={f.title} className="bg-white p-6">
               <h2 className="font-display text-lg font-bold">{f.title}</h2>
-              <p className="text-ink-soft mt-2 text-sm">{f.text}</p>
+              <p className="mt-2 text-sm text-ink-soft">{f.text}</p>
             </div>
           ))}
         </section>

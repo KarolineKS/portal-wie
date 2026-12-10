@@ -17,7 +17,7 @@ export function Field({ label, name, hint, errors, className, children, ...input
   const describedBy = errors?.length ? `${name}-error` : hint ? `${name}-hint` : undefined;
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={name} className="text-ink text-sm font-medium">
+      <label htmlFor={name} className="text-sm font-medium text-ink">
         {label}
       </label>
       {children ?? (
@@ -31,12 +31,12 @@ export function Field({ label, name, hint, errors, className, children, ...input
         />
       )}
       {hint && !errors?.length && (
-        <p id={`${name}-hint`} className="text-ink-soft text-xs">
+        <p id={`${name}-hint`} className="text-xs text-ink-soft">
           {hint}
         </p>
       )}
       {errors?.map((e) => (
-        <p key={e} id={`${name}-error`} className="text-danger text-xs">
+        <p key={e} id={`${name}-error`} className="text-xs text-danger">
           {e}
         </p>
       ))}
@@ -47,13 +47,13 @@ export function Field({ label, name, hint, errors, className, children, ...input
 export function FormMessage({ state }: { state?: { error?: string; success?: string } }) {
   if (state?.error)
     return (
-      <p role="alert" className="bg-danger/10 text-danger rounded-xl px-3 py-2 text-sm">
+      <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
         {state.error}
       </p>
     );
   if (state?.success)
     return (
-      <p role="status" className="bg-success/10 text-success rounded-xl px-3 py-2 text-sm">
+      <p role="status" className="rounded-xl bg-success/10 px-3 py-2 text-sm text-success">
         {state.success}
       </p>
     );

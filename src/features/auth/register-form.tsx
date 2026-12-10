@@ -47,9 +47,9 @@ export function RegisterForm() {
       <SubmitButton pendingLabel="Criando conta…" className="mt-2 w-full py-2.5">
         Criar conta
       </SubmitButton>
-      <p className="text-ink-soft text-center text-sm">
+      <p className="text-center text-sm text-ink-soft">
         Já tem conta?{" "}
-        <Link href="/entrar" className="text-violet font-semibold hover:underline">
+        <Link href="/entrar" className="font-semibold text-violet hover:underline">
           Entrar
         </Link>
       </p>

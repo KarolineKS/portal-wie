@@ -71,12 +71,12 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         }
       />
 
-      <div className="border-line bg-line hidden overflow-hidden rounded-2xl border md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-line bg-line md:block">
         <div className="grid grid-cols-7 gap-px">
           {WEEKDAYS.map((d) => (
             <div
               key={d}
-              className="bg-mist text-ink-soft px-2 py-2 text-center font-mono text-xs uppercase"
+              className="bg-mist px-2 py-2 text-center font-mono text-xs text-ink-soft uppercase"
             >
               {d}
             </div>
@@ -88,7 +88,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                 key={day.key}
                 className={cn(
                   "min-h-28 bg-white p-2",
-                  !day.inMonth && "text-ink-soft/50 bg-white/60",
+                  !day.inMonth && "bg-white/60 text-ink-soft/50",
                 )}
               >
                 <span
@@ -104,7 +104,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                     <li key={event.id}>
                       <Link
                         href={`/eventos/${event.id}`}
-                        className="bg-iris/10 text-ink hover:bg-violet block truncate rounded-md px-1.5 py-1 text-xs font-medium hover:text-white"
+                        className="block truncate rounded-md bg-iris/10 px-1.5 py-1 text-xs font-medium text-ink hover:bg-violet hover:text-white"
                       >
                         <span className="font-mono">{formatTime(event.startsAt)}</span>{" "}
                         {event.title}

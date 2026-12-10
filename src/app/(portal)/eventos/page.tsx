@@ -36,7 +36,7 @@ export default async function EventsPage() {
         }
       />
       <section aria-labelledby="proximos" className="mb-12">
-        <h2 id="proximos" className="font-display mb-4 text-xl font-bold">
+        <h2 id="proximos" className="mb-4 font-display text-xl font-bold">
           Próximos
         </h2>
         {upcoming.length ? (
@@ -48,7 +48,7 @@ export default async function EventsPage() {
         )}
       </section>
       <section aria-labelledby="anteriores">
-        <h2 id="anteriores" className="font-display mb-4 text-xl font-bold">
+        <h2 id="anteriores" className="mb-4 font-display text-xl font-bold">
           Já aconteceram
         </h2>
         {past.length ? (

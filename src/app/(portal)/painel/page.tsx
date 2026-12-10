@@ -27,7 +27,7 @@ export default async function DashboardPage() {
             <h2 id="proximos" className="font-display text-xl font-bold">
               Próximos eventos
             </h2>
-            <Link href="/eventos" className="text-violet text-sm font-semibold hover:underline">
+            <Link href="/eventos" className="text-sm font-semibold text-violet hover:underline">
               Agenda completa
             </Link>
           </div>
@@ -43,12 +43,12 @@ export default async function DashboardPage() {
 
         <aside aria-labelledby="pontos">
           <Card className="bg-ink text-white">
-            <h2 id="pontos" className="text-gold font-mono text-xs tracking-widest uppercase">
+            <h2 id="pontos" className="font-mono text-xs tracking-widest text-gold uppercase">
               Seus pontos
             </h2>
-            <p className="font-display mt-2 text-6xl font-extrabold">
+            <p className="mt-2 font-display text-6xl font-extrabold">
               {points}
-              <span className="text-gold ml-1 text-2xl">★</span>
+              <span className="ml-1 text-2xl text-gold">★</span>
             </p>
             <Link
               href="/ranking"
@@ -57,14 +57,14 @@ export default async function DashboardPage() {
               Ver ranking →
             </Link>
           </Card>
-          <h3 className="text-ink-soft mt-6 mb-2 text-sm font-semibold">Últimos lançamentos</h3>
+          <h3 className="mt-6 mb-2 text-sm font-semibold text-ink-soft">Últimos lançamentos</h3>
           {history.length ? (
             <ul className="space-y-2 text-sm">
               {history.map((h) => (
                 <li key={h.id} className="flex justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block truncate">{h.reason}</span>
-                    <span className="text-ink-soft font-mono text-xs">
+                    <span className="font-mono text-xs text-ink-soft">
                       {formatDate(h.createdAt)}
                     </span>
                   </span>
@@ -77,7 +77,7 @@ export default async function DashboardPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-ink-soft text-sm">
+            <p className="text-sm text-ink-soft">
               Faça check-in no próximo evento com o código da aula para ganhar seus primeiros
               pontos.
             </p>

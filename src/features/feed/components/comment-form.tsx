@@ -31,7 +31,7 @@ export function CommentForm({ postId }: { postId: string }) {
         Enviar
       </SubmitButton>
       {state.fieldErrors?.content && (
-        <p className="text-danger text-xs">{state.fieldErrors.content[0]}</p>
+        <p className="text-xs text-danger">{state.fieldErrors.content[0]}</p>
       )}
     </form>
   );
