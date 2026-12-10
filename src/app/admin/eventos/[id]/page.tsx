@@ -72,7 +72,12 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
                 <MaterialList items={materials} canDelete />
               </div>
             )}
-            <MaterialForm action={addMaterial.bind(null, event.id)} maxMb={env().UPLOAD_MAX_MB} />
+            <MaterialForm
+              action={addMaterial.bind(null, event.id)}
+              eventId={event.id}
+              maxMb={env().UPLOAD_MAX_MB}
+              videoMaxMb={env().UPLOAD_VIDEO_MAX_MB}
+            />
           </Card>
           <details
             className="group rounded-2xl border border-line bg-white shadow-xs"

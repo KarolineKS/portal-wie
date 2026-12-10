@@ -24,7 +24,9 @@ export default async function AdminMaterialsPage() {
         <Card>
           <MaterialForm
             action={addMaterial.bind(null, null)}
+            eventId={null}
             maxMb={env().UPLOAD_MAX_MB}
+            videoMaxMb={env().UPLOAD_VIDEO_MAX_MB}
             kinds={["file", "link"]}
           />
         </Card>

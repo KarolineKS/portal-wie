@@ -26,7 +26,8 @@ import { getEvent, hasAttended, listEventMaterials } from "@/features/events/que
 import { eventPhase, googleCalendarUrl, isCheckinOpen } from "@/features/events/rules";
 import { idSchema } from "@/features/events/schemas";
 import { MaterialList } from "@/features/materials/components/material-list";
-import { RecordingPlayer } from "@/features/materials/components/recording-player";
+import { MaterialPreview, hasPreview } from "@/features/materials/components/material-previews";
+import { isVideoName } from "@/lib/uploads";
 import { requireUser } from "@/lib/dal";
 import { formatEventRange } from "@/lib/dates";
 
@@ -48,8 +49,11 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
     listQuestions(event.id),
   ]);
   const manages = await canManageEvent(user, event.id);
-  const recordings = materials.filter((m) => m.kind === "recording");
-  const files = materials.filter((m) => m.kind !== "recording");
+  const videos = materials.filter(
+    (m) => m.kind === "recording" || (m.kind === "file" && isVideoName(m.fileName)),
+  );
+  const previews = materials.filter((m) => !videos.includes(m) && hasPreview(m));
+  const files = materials.filter((m) => !videos.includes(m));
   const now = new Date();
   const phase = eventPhase(event, now);
   const checkinAvailable = !!event.checkinCode && isCheckinOpen(event, now) && !attended;
@@ -134,14 +138,14 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-10">
-          {recordings.length > 0 && (
+          {videos.length > 0 && (
             <section aria-labelledby="gravacao">
               <SectionTitle id="gravacao">
-                {recordings.length > 1 ? "Gravações" : "Gravação"}
+                {videos.length > 1 ? "Gravações" : "Gravação"}
               </SectionTitle>
               <div className="grid gap-4">
-                {recordings.map((r) => (
-                  <RecordingPlayer key={r.id} title={r.title} url={r.url!} />
+                {videos.map((v) => (
+                  <MaterialPreview key={v.id} m={v} />
                 ))}
               </div>
             </section>
@@ -150,10 +154,15 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
           <section aria-labelledby="materiais">
             <SectionTitle id="materiais">Materiais da aula</SectionTitle>
             {files.length > 0 ? (
-              <MaterialList items={files} />
+              <div className="space-y-4">
+                <MaterialList items={files} />
+                {previews.map((m) => (
+                  <MaterialPreview key={m.id} m={m} />
+                ))}
+              </div>
             ) : (
               <EmptyState
-                title={recordings.length ? "Sem arquivos nesta aula" : "Sem materiais ainda"}
+                title={videos.length ? "Sem arquivos nesta aula" : "Sem materiais ainda"}
                 icon={
                   phase === "past" ? (
                     <FileText className="size-6" />
