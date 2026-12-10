@@ -6,6 +6,8 @@ const schema = z.object({
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET precisa ter pelo menos 32 caracteres"),
   UPLOAD_DIR: z.string().default("./storage/uploads"),
   UPLOAD_MAX_MB: z.coerce.number().int().positive().default(20),
+  /** Vídeos sobem por outra rota, sem o limite das Server Actions. */
+  UPLOAD_VIDEO_MAX_MB: z.coerce.number().int().positive().default(2048),
 });
 
 let cached: z.infer<typeof schema> | undefined;
