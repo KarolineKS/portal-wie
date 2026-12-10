@@ -71,7 +71,17 @@ O arquivo em `public/brand/logo.svg` é provisório. Salve o logo oficial em `pu
 
 ## Deploy
 
-Precisa de um Postgres (Neon, Supabase, RDS…) e das variáveis do `.env.example`. Rode `pnpm db:migrate` contra o banco de produção antes de subir a versão.
+Precisa de um Postgres e das variáveis do `.env.example`. Rode `pnpm db:migrate` contra o banco de produção antes de subir a versão.
+
+### Supabase
+
+1. Crie o projeto em supabase.com, de preferência na região São Paulo (`sa-east-1`).
+2. Em **Connect**, copie as duas URLs para o `.env`, trocando `[YOUR-PASSWORD]` pela senha do banco e terminando com `?sslmode=require`:
+   - `DATABASE_URL`: **Transaction pooler**, porta 6543. É a que o portal usa.
+   - `DIRECT_URL`: **Session pooler** ou conexão direta, porta 5432. É a que as migrations usam.
+3. Rode `pnpm db:migrate` e `pnpm db:seed`.
+
+O portal acessa o banco direto pelo servidor e não usa a API REST do Supabase. A migration `0004_enable_rls` liga o RLS em todas as tabelas sem nenhuma policy, então a API pública não lê nem grava nada, nem com a chave `anon`. O portal continua funcionando porque conecta como dono das tabelas.
 
 Os uploads ficam no disco local (`UPLOAD_DIR`). Isso funciona num servidor com disco persistente (VPS, Docker com volume, Railway, Render). Em hospedagem serverless como a Vercel, o disco não persiste: troque a implementação de `src/lib/storage.ts` por S3, Cloudflare R2 ou Vercel Blob mantendo as mesmas três funções.
 
