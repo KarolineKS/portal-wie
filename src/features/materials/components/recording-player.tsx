@@ -1,6 +1,6 @@
-import { PlayCircle } from "lucide-react";
+import { ExternalLink, PlayCircle } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
-import { videoEmbedUrl } from "../video";
+import { isDriveLink, videoEmbedUrl } from "../video";
 
 /** Gravação com player embutido (YouTube, Drive, Vimeo) ou botão para abrir o link. */
 export function RecordingPlayer({ title, url }: { title: string; url: string }) {
@@ -31,10 +31,29 @@ export function RecordingPlayer({ title, url }: { title: string; url: string }) 
           </a>
         </div>
       )}
-      <figcaption className="flex items-center gap-2 px-4 py-3 text-sm font-semibold">
-        <PlayCircle className="size-4 text-orchid" aria-hidden />
-        {title}
+      <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm">
+        <span className="flex flex-1 items-center gap-2 font-semibold">
+          <PlayCircle className="size-4 text-orchid" aria-hidden />
+          {title}
+        </span>
+        {embed && (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-violet hover:underline"
+          >
+            {isDriveLink(url) ? "Abrir no Google Drive" : "Abrir em outra aba"}
+            <ExternalLink className="size-3" aria-hidden />
+          </a>
+        )}
       </figcaption>
+      {embed && isDriveLink(url) && (
+        <p className="border-t border-line px-4 py-2 text-xs text-ink-soft">
+          O vídeo não carregou? Abra no Google Drive. Se pedir acesso, avise a organização para
+          liberar o link.
+        </p>
+      )}
     </figure>
   );
 }

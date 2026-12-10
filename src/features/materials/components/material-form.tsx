@@ -12,7 +12,7 @@ type Kind = "file" | "recording" | "link";
 
 const KINDS: { value: Kind; label: string; hint: string; Icon: typeof FileUp }[] = [
   { value: "file", label: "Arquivo", hint: "Slides, PDF, planilha", Icon: FileUp },
-  { value: "recording", label: "Gravação", hint: "YouTube, Drive, Vimeo", Icon: PlayCircle },
+  { value: "recording", label: "Gravação", hint: "Meet (Drive), YouTube", Icon: PlayCircle },
   { value: "link", label: "Link", hint: "Slides online, repositório", Icon: Link2 },
 ];
 
@@ -102,17 +102,43 @@ export function MaterialForm({ action, maxMb, kinds = ["file", "recording", "lin
           required
           defaultValue={fieldDefault(state, "url")}
           placeholder={kind === "recording" ? "https://www.youtube.com/watch?v=…" : "https://…"}
-          hint={
-            kind === "recording"
-              ? "Links do YouTube, Google Drive e Vimeo tocam direto na página da aula. No Drive, deixe o vídeo como “qualquer pessoa com o link”."
-              : undefined
-          }
+          hint={kind === "recording" ? "Também aceita YouTube e Vimeo." : undefined}
           errors={e.url}
         />
       )}
+      {kind === "recording" && <MeetHelp />}
       <SubmitButton pendingLabel="Enviando…" className="self-start">
         {kind === "recording" ? "Adicionar gravação" : "Adicionar material"}
       </SubmitButton>
     </form>
+  );
+}
+
+/** Passo a passo para publicar a gravação do Meet, que fica no Drive de quem gravou. */
+function MeetHelp() {
+  return (
+    <details className="group rounded-xl border border-violet/20 bg-violet/5 p-4 text-sm" open>
+      <summary className="cursor-pointer list-none font-semibold text-violet">
+        Como pegar a gravação do Google Meet
+      </summary>
+      <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-ink">
+        <li>
+          Depois da reunião, a gravação aparece no Google Drive de quem gravou, na pasta{" "}
+          <strong>Meet Recordings</strong>. Pode levar alguns minutos para processar.
+        </li>
+        <li>
+          Clique no vídeo com o botão direito e escolha <strong>Compartilhar</strong>.
+        </li>
+        <li>
+          Em “Acesso geral”, troque para <strong>Qualquer pessoa com o link</strong>, como{" "}
+          <strong>Leitor</strong>. Sem isso, as participantes de fora da organização não conseguem
+          assistir.
+        </li>
+        <li>
+          Clique em <strong>Copiar link</strong> e cole aqui. O vídeo vai tocar direto na página da
+          aula.
+        </li>
+      </ol>
+    </details>
   );
 }

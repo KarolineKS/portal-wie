@@ -47,6 +47,15 @@ Publique de novo a tag anterior. Se a versão com problema rodou uma migration, 
 
 **Esqueceram a senha:** ainda não há fluxo. Uma admin pode gerar um hash novo com `node -e 'console.log(require("bcryptjs").hashSync("senha-nova",12))'` e atualizar `users.password_hash`.
 
+## Gravações do Google Meet
+
+A gravação fica no Drive de quem gravou, na pasta **Meet Recordings**, e nasce visível só para a organização da conta. Para publicar no portal:
+
+1. Abra o vídeo no Drive, **Compartilhar** → Acesso geral: **Qualquer pessoa com o link** (Leitor).
+2. **Copiar link** e colar em Gravação, na página do evento (admin ou área da palestrante).
+
+O portal aceita os formatos `drive.google.com/file/d/…`, `open?id=…` e `uc?id=…` e toca o vídeo na página da aula. Se o link continuar restrito, o player mostra "pedir acesso" e a página oferece "Abrir no Google Drive". O link da sala (`meet.google.com/…`) é recusado com uma explicação.
+
 ## Backup
 
 - **Banco:** o Supabase faz backup diário nos planos pagos. No plano gratuito, rode um `pg_dump` agendado usando `DIRECT_URL`:
