@@ -1,6 +1,7 @@
 import "server-only";
 import { sealData, unsealData } from "iron-session";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { env } from "@/lib/env";
 
 export const SESSION_COOKIE = "wie_session";
@@ -25,6 +26,8 @@ export async function createSession(userId: string) {
 export async function readSession(): Promise<SessionData | null> {
   const value = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!value) return null;
+  // unsealData lê o relógio (TTL); marca a leitura como de request para o prerender não tropeçar.
+  await connection();
   try {
     const data = await unsealData<Partial<SessionData>>(value, {
       password: env().SESSION_SECRET,
