@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { comments, posts, users, type PostKind } from "@/db/schema";
 
@@ -47,18 +47,3 @@ export async function listFeed({ kind, limit = 50 }: { kind?: PostKind | null; l
 }
 
 export type FeedPost = Awaited<ReturnType<typeof listFeed>>[number];
-
-/** Diretório para troca de LinkedIn: só quem preencheu o perfil. */
-export async function listMemberDirectory() {
-  return getDb()
-    .select({
-      id: users.id,
-      name: users.name,
-      course: users.course,
-      bio: users.bio,
-      linkedinUrl: users.linkedinUrl,
-    })
-    .from(users)
-    .where(isNotNull(users.linkedinUrl))
-    .orderBy(asc(users.name));
-}
