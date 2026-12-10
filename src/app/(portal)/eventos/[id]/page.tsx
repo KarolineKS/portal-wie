@@ -8,6 +8,7 @@ import { getEvent, hasAttended, listEventMaterials } from "@/features/events/que
 import { eventPhase, googleCalendarUrl, isCheckinOpen } from "@/features/events/rules";
 import { idSchema } from "@/features/events/schemas";
 import { MaterialList } from "@/features/materials/components/material-list";
+import { RecordingPlayer } from "@/features/materials/components/recording-player";
 import { requireUser } from "@/lib/dal";
 import { formatEventRange } from "@/lib/dates";
 
@@ -25,6 +26,8 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
     listEventMaterials(event.id),
     hasAttended(user.id, event.id),
   ]);
+  const recordings = materials.filter((m) => m.kind === "recording");
+  const files = materials.filter((m) => m.kind !== "recording");
   const now = new Date();
   const phase = eventPhase(event, now);
   const checkinAvailable = !!event.checkinCode && isCheckinOpen(event, now) && !attended;
@@ -59,9 +62,15 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
           <h2 id="materiais" className="mb-4 font-display text-xl font-bold">
             Materiais
           </h2>
-          {materials.length ? (
-            <MaterialList items={materials} />
-          ) : (
+          {recordings.length > 0 && (
+            <div className="mb-6 grid gap-4">
+              {recordings.map((r) => (
+                <RecordingPlayer key={r.id} title={r.title} url={r.url!} />
+              ))}
+            </div>
+          )}
+          {files.length > 0 && <MaterialList items={files} />}
+          {materials.length === 0 && (
             <EmptyState title="Sem materiais ainda">
               {phase === "past"
                 ? "A organização ainda não publicou os materiais desta aula."
