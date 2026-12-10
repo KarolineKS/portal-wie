@@ -15,7 +15,7 @@ async function main() {
   if (SEED_ADMIN_PASSWORD.length < 8)
     throw new Error("SEED_ADMIN_PASSWORD precisa de 8+ caracteres");
 
-  const client = postgres(DATABASE_URL, { max: 1 });
+  const client = postgres(DATABASE_URL, { max: 1, prepare: false });
   const db = drizzle(client);
   const email = SEED_ADMIN_EMAIL.trim().toLowerCase();
 
