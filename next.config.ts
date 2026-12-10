@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // O PDF do certificado lê as fontes e o logo do disco: garante que vão junto no deploy.
+  outputFileTracingIncludes: {
+    "/api/certificados/\\[id\\]": ["./assets/fonts/**", "./assets/brand/**"],
+  },
   // Só no `next dev`: tira o selo do Next de cima dos botões de salvar, que ficam à esquerda.
   devIndicators: { position: "bottom-right" },
   experimental: {
