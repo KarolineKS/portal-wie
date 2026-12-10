@@ -143,6 +143,35 @@ export const comments = pgTable(
   (t) => [index("comments_post_id_idx").on(t.postId)],
 );
 
+export const raffles = pgTable("raffles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  prize: text("prize").notNull(),
+  description: text("description"),
+  /** Pontuação mínima para participar. */
+  minPoints: integer("min_points").notNull().default(0),
+  /** Se preenchido, só participa quem teve presença neste evento. */
+  eventId: uuid("event_id").references(() => events.id, { onDelete: "set null" }),
+  winnersCount: integer("winners_count").notNull().default(1),
+  drawnAt: timestamp("drawn_at", { withTimezone: true }),
+  drawnById: uuid("drawn_by_id").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+});
+
+export const raffleWinners = pgTable(
+  "raffle_winners",
+  {
+    raffleId: uuid("raffle_id")
+      .notNull()
+      .references(() => raffles.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.raffleId, t.userId] })],
+);
+
 export type User = typeof users.$inferSelect;
 export type Role = User["role"];
 export type Event = typeof events.$inferSelect;
