@@ -30,6 +30,8 @@ export const config = {
     "/admin/:path*",
     "/api/arquivos/:path*",
     "/api/entregas/:path*",
+    "/api/certificados/:path*",
+    "/certificados/:path*",
     "/atividades/:path*",
   ],
 };
