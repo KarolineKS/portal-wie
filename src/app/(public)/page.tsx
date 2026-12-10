@@ -1,12 +1,38 @@
-import { ArrowRight, CalendarDays, Gift, MapPin, PlayCircle, Trophy, UserPlus } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  Code2,
+  MapPin,
+  Sparkles,
+  Trophy,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BrandArt, Logo } from "@/components/logo";
 import { buttonClass } from "@/components/ui/button";
 import { DateTile } from "@/features/events/components/date-tile";
 import { SpeakerCard, SpeakerChips } from "@/features/speakers/components/speaker-card";
+import { SocialLinks } from "@/features/site/components/social-links";
+import { CircuitLines, PixelField } from "@/features/site/components/decor";
+import { SITE } from "@/features/site/config";
 import { getPublicSite } from "@/features/site/queries";
 import { formatTime } from "@/lib/dates";
+
+const PILLARS = [
+  {
+    title: "Treinamento prático",
+    text: "Fundamentos de visão computacional e processamento de imagens. Aprenda na prática com especialistas na área.",
+    Icon: Code2,
+  },
+  {
+    title: "Liderança feminina",
+    text: "Fomento da participação de mulheres em pesquisa e tecnologia.",
+    Icon: Sparkles,
+  },
+  { title: "Público-alvo", text: SITE.audience, Icon: Users },
+];
 
 const STEPS = [
   {
@@ -28,15 +54,9 @@ const STEPS = [
 
 export default function HomePage() {
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-[#f7f5ff]">
-      <div
-        aria-hidden
-        className="absolute -top-48 -left-40 size-[44rem] rounded-full bg-iris/25 blur-[130px]"
-      />
-      <div
-        aria-hidden
-        className="absolute top-40 -right-48 size-[40rem] rounded-full bg-orchid/20 blur-[130px]"
-      />
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-white">
+      <PixelField className="pointer-events-none absolute top-0 right-0 w-56 sm:w-72" />
+      <CircuitLines className="pointer-events-none absolute top-[38rem] left-0 hidden w-44 lg:block" />
 
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
         <Logo />
@@ -65,19 +85,21 @@ export default function HomePage() {
       </header>
 
       <main className="relative">
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-8 pb-16 lg:grid-cols-[1.1fr_1fr] lg:pt-14">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.18em] text-violet uppercase ring-1 ring-line">
-              <span className="size-1.5 rounded-full bg-orchid" /> IEEE Women in Engineering
-            </p>
-            <h1 className="mt-5 font-display text-5xl leading-[1.02] font-extrabold tracking-tight text-ink sm:text-7xl">
-              WIE Vision <span className="brand-gradient-text">Academy</span>
+        <section className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pt-6 pb-12 lg:grid-cols-[1fr_1.05fr] lg:pt-10">
+          <div className="relative order-2 lg:order-1">
+            <div aria-hidden className="absolute inset-[12%] rounded-full bg-white blur-2xl" />
+            <BrandArt priority className="relative mx-auto h-auto w-full max-w-xl" />
+          </div>
+          <div className="order-1 lg:order-2">
+            <h1 className="font-display leading-[0.92] font-black tracking-tight text-ink">
+              <span className="block text-5xl sm:text-6xl">O WIE</span>
+              <span className="block brand-gradient-text text-7xl sm:text-[6.5rem]">VISION</span>
+              <span className="block text-5xl sm:text-[4.6rem]">ACADEMY</span>
             </h1>
-            <p className="mt-5 max-w-lg text-lg text-ink-soft">
-              Uma série de aulas, oficinas e mentorias feitas por mulheres na engenharia.
-              Inscreva-se para acompanhar a programação, rever as gravações e conectar-se com as
-              outras participantes.
+            <p className="mt-6 font-display text-xl leading-snug font-bold text-ink sm:text-2xl">
+              {SITE.tagline}
             </p>
+            <p className="mt-1 text-ink-soft">{SITE.promoter}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/cadastro" className={buttonClass("brand", "px-6 py-3 text-base")}>
                 Garantir minha inscrição <ArrowRight className="size-4" aria-hidden />
@@ -86,23 +108,26 @@ export default function HomePage() {
                 Ver programação
               </a>
             </div>
-            <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-ink-soft">
-              <li className="flex items-center gap-2">
-                <PlayCircle className="size-4 text-violet" aria-hidden /> Gravações de todas as
-                aulas
-              </li>
-              <li className="flex items-center gap-2">
-                <Trophy className="size-4 text-violet" aria-hidden /> Ranking e pontos
-              </li>
-              <li className="flex items-center gap-2">
-                <Gift className="size-4 text-violet" aria-hidden /> Sorteios de prêmios
-              </li>
-            </ul>
+            <SocialLinks className="mt-4" />
           </div>
-          <div className="relative">
-            <div aria-hidden className="absolute inset-[12%] rounded-full bg-white blur-2xl" />
-            <BrandArt priority className="relative mx-auto h-auto w-full max-w-lg" />
-          </div>
+        </section>
+
+        <section aria-label="Sobre o treinamento" className="mx-auto max-w-6xl px-5 py-10">
+          <ul className="grid gap-4 md:grid-cols-3">
+            {PILLARS.map(({ title, text, Icon }) => (
+              <li key={title} className="flex gap-4 rounded-3xl bg-white p-5 ring-1 ring-line">
+                <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[#f1e6fb] text-violet">
+                  <Icon className="size-8" aria-hidden />
+                </span>
+                <div>
+                  <h2 className="font-display text-base font-extrabold tracking-wide text-[#7b3fb8] uppercase">
+                    {title}
+                  </h2>
+                  <p className="mt-1 text-sm font-medium text-ink">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <Suspense fallback={<SectionsSkeleton />}>
@@ -153,8 +178,16 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="relative border-t border-line py-8 text-center text-sm text-ink-soft">
-        IEEE Women in Engineering · WIE Vision Academy
+      <footer className="relative border-t border-line px-5 py-8 text-center text-sm text-ink-soft">
+        {SITE.name} · {SITE.promoter} ·{" "}
+        <a
+          href={SITE.instagram.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-violet hover:underline"
+        >
+          {SITE.instagram.handle}
+        </a>
       </footer>
     </div>
   );
