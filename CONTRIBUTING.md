@@ -59,3 +59,5 @@ pnpm test
 ```
 
 Se mudou `src/db/schema.ts`, gere a migration com `pnpm db:generate` e faça commit da pasta `drizzle/`.
+
+Ao criar uma tabela nova, inclua `ALTER TABLE "nome" ENABLE ROW LEVEL SECURITY;` no fim da migration gerada. Sem isso, a tabela fica aberta na API pública do Supabase.
