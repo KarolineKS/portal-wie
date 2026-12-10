@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { buttonClass } from "@/components/ui/button";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/layout";
 import { SubmitButton } from "@/components/ui/submit-button";
 import {
@@ -38,41 +39,21 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
   return (
     <>
       <PageHeader
-        eyebrow="Eventos"
+        eyebrow="Eventos e aulas"
         title={event.title}
         actions={
-          <Link
-            href={`/eventos/${event.id}`}
-            className="text-sm font-semibold text-violet hover:underline"
-          >
-            Ver como participante →
+          <Link href={`/eventos/${event.id}`} className={buttonClass("secondary")}>
+            Ver como participante
           </Link>
         }
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
           <Card>
-            <h2 className="mb-4 font-display text-lg font-bold">Dados do evento</h2>
-            <EventForm
-              action={updateEvent.bind(null, event.id)}
-              submitLabel="Salvar alterações"
-              defaults={{
-                title: event.title,
-                description: event.description ?? "",
-                location: event.location ?? "",
-                meetingUrl: event.meetingUrl ?? "",
-                date: toLocalInputValue(event.startsAt).slice(0, 10),
-                startTime: toLocalInputValue(event.startsAt).slice(11),
-                endTime: toLocalInputValue(event.endsAt).slice(11),
-                points: event.points,
-                checkinCode: event.checkinCode ?? "",
-              }}
-            />
-          </Card>
-          <Card>
-            <h2 className="mb-1 font-display text-lg font-bold">Materiais</h2>
+            <h2 className="mb-1 font-display text-lg font-bold">Gravação e materiais</h2>
             <p className="mb-4 text-sm text-ink-soft">
-              Aparecem na página do evento para todas as participantes logadas.
+              Aparecem na página da aula para todas as participantes. Gravações do YouTube, Drive ou
+              Vimeo tocam direto na página.
             </p>
             {materials.length > 0 && (
               <div className="mb-6">
@@ -81,6 +62,32 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
             )}
             <MaterialForm action={addMaterial.bind(null, event.id)} maxMb={env().UPLOAD_MAX_MB} />
           </Card>
+          <details
+            className="group rounded-2xl border border-line bg-white shadow-xs"
+            open={!materials.length && event.startsAt > new Date()}
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between p-5 font-display text-lg font-bold">
+              Dados do evento
+              <span className="text-sm font-semibold text-violet group-open:hidden">Editar</span>
+            </summary>
+            <div className="border-t border-line p-5">
+              <EventForm
+                action={updateEvent.bind(null, event.id)}
+                submitLabel="Salvar alterações"
+                defaults={{
+                  title: event.title,
+                  description: event.description ?? "",
+                  location: event.location ?? "",
+                  meetingUrl: event.meetingUrl ?? "",
+                  date: toLocalInputValue(event.startsAt).slice(0, 10),
+                  startTime: toLocalInputValue(event.startsAt).slice(11),
+                  endTime: toLocalInputValue(event.endsAt).slice(11),
+                  points: event.points,
+                  checkinCode: event.checkinCode ?? "",
+                }}
+              />
+            </div>
+          </details>
         </div>
 
         <div className="flex flex-col gap-6">
