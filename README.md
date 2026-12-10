@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portal WIE Vision Academy
 
-## Getting Started
+Portal do IEEE Women in Engineering. A organização publica os eventos e os materiais das aulas, e cada participante tem sua conta para acompanhar tudo.
 
-First, run the development server:
+## O que tem
+
+- **Agenda e calendário**: eventos com data, local, link da sala online e botão "Adicionar ao Google Agenda".
+- **Materiais**: depois da aula, a admin anexa arquivos (PDF, slides, planilhas, notebooks…) ou links (gravação, slides online). Também dá para publicar documentos gerais que não são de uma aula. Os arquivos só abrem para quem está logada.
+- **Pontuação e ranking**: a participante faz check-in digitando o código que a organização mostra na aula (abre 30 min antes, fecha 24 h depois do fim). A admin também pode marcar presença na mão e lançar pontos avulsos.
+- **Comunidade**: feed com insights, oportunidades, dúvidas e troca de LinkedIn, com comentários. Tem também uma lista de quem colocou o LinkedIn no perfil.
+- **Sorteios**: a admin cria o sorteio (prêmio, número de ganhadoras, pontuação mínima, presença obrigatória num evento) e sorteia pelo portal. O resultado fica público para as participantes. Administradoras não concorrem.
+
+## Stack
+
+Next.js 16 (App Router, Cache Components, Server Actions), React 19, TypeScript, Tailwind CSS 4, PostgreSQL com Drizzle ORM, sessão em cookie criptografado (iron-session), senhas com bcrypt, validação com Zod, testes com Vitest.
+
+## Rodando localmente
+
+Pré-requisitos: Node 22+, pnpm e Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env          # depois gere um SESSION_SECRET: openssl rand -base64 32
+pnpm db:up                    # Postgres no Docker, porta 5434
+pnpm db:migrate               # cria as tabelas
+pnpm db:seed                  # cria a admin definida em SEED_ADMIN_* no .env
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse http://localhost:3000, entre com o e-mail e a senha de `SEED_ADMIN_*` e clique em **Admin** no topo. As participantes criam a própria conta em `/cadastro`. Para dar acesso de admin a outra pessoa, use **Admin → Participantes → Tornar admin**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando            | O que faz                                     |
+| ------------------ | --------------------------------------------- |
+| `pnpm dev`         | Servidor de desenvolvimento                   |
+| `pnpm build`       | Build de produção                             |
+| `pnpm lint`        | ESLint                                        |
+| `pnpm typecheck`   | Gera os tipos das rotas e roda o `tsc`        |
+| `pnpm test`        | Testes unitários (Vitest)                     |
+| `pnpm format`      | Prettier                                      |
+| `pnpm db:generate` | Gera migration a partir de `src/db/schema.ts` |
+| `pnpm db:migrate`  | Aplica as migrations                          |
+| `pnpm db:studio`   | Abre o Drizzle Studio para ver o banco        |
+| `pnpm db:seed`     | Cria ou promove a primeira admin              |
 
-## Learn More
+## Estrutura
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/
+    (public)/      página inicial, login e cadastro
+    (portal)/      área da participante (painel, agenda, calendário, materiais, comunidade, ranking, sorteios, perfil)
+    admin/         área da organização
+    api/arquivos/  download protegido dos materiais
+  features/        regras, consultas e Server Actions por domínio (auth, events, materials, points, feed, raffles…)
+  components/      componentes de interface compartilhados
+  db/              schema e conexão do Drizzle
+  lib/             sessão, camada de acesso (dal.ts), datas, uploads, env
+  proxy.ts         redireciona para o login quem não tem sessão
+drizzle/           migrations SQL versionadas
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Toda página e Server Action protegida chama `requireUser()` ou `requireAdmin()` de `src/lib/dal.ts`. O papel da usuária vem sempre do banco, nunca do cookie. O `proxy.ts` é só uma checagem rápida para redirecionar ao login.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Datas são salvas em UTC e exibidas no fuso `America/Sao_Paulo` (`src/lib/dates.ts`).
 
-## Deploy on Vercel
+## Logo
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+O arquivo em `public/brand/logo.svg` é provisório. Salve o logo oficial em `public/brand/` (por exemplo `logo.png`) e atualize `LOGO_SRC` em `src/components/logo.tsx`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy
+
+Precisa de um Postgres (Neon, Supabase, RDS…) e das variáveis do `.env.example`. Rode `pnpm db:migrate` contra o banco de produção antes de subir a versão.
+
+Os uploads ficam no disco local (`UPLOAD_DIR`). Isso funciona num servidor com disco persistente (VPS, Docker com volume, Railway, Render). Em hospedagem serverless como a Vercel, o disco não persiste: troque a implementação de `src/lib/storage.ts` por S3, Cloudflare R2 ou Vercel Blob mantendo as mesmas três funções.
+
+## Contribuindo
+
+Veja [CONTRIBUTING.md](CONTRIBUTING.md): Gitflow, Conventional Commits e checklist de PR.
