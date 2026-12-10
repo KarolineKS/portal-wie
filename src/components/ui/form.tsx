@@ -1,7 +1,9 @@
 import { cn } from "./cn";
 
-export const inputClass =
-  "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-soft/60 focus:border-iris focus:outline-none focus:ring-2 focus:ring-iris/20";
+/** Base sem largura, para combinar com `w-20`, `w-44` etc. sem conflito. */
+export const inputBaseClass =
+  "rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-soft/60 focus:border-iris focus:outline-none focus:ring-2 focus:ring-iris/20";
+export const inputClass = `w-full ${inputBaseClass}`;
 
 type FieldProps = {
   label: string;

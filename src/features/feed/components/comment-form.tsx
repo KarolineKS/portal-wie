@@ -25,7 +25,7 @@ export function CommentForm({ postId }: { postId: string }) {
         required
         maxLength={1000}
         placeholder="Comentar…"
-        className={`${inputClass} py-1.5`}
+        className={inputClass}
       />
       <SubmitButton variant="secondary" pendingLabel="…">
         Enviar

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef } from "react";
-import { inputClass } from "@/components/ui/form";
+import { inputBaseClass } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { type ActionState, initialActionState } from "@/lib/action-state";
 import { adjustPoints } from "./actions";
@@ -24,14 +24,14 @@ export function AdjustPointsForm({ userId }: { userId: string }) {
         required
         placeholder="+10"
         aria-label="Pontos"
-        className={`${inputClass} w-20 font-mono`}
+        className={`w-20 ${inputBaseClass} font-mono`}
       />
       <input
         name="reason"
         required
         placeholder="Motivo"
         aria-label="Motivo"
-        className={`${inputClass} w-44`}
+        className={`w-44 ${inputBaseClass}`}
       />
       <SubmitButton variant="secondary" pendingLabel="…">
         Lançar
