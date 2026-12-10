@@ -7,4 +7,5 @@ export const portalNav: NavItem[] = [
   { href: "/materiais", label: "Materiais" },
   { href: "/comunidade", label: "Comunidade" },
   { href: "/ranking", label: "Ranking" },
+  { href: "/sorteios", label: "Sorteios" },
 ];
