@@ -38,3 +38,11 @@ export async function getRanking(limit = 100) {
     .orderBy(desc(pointsTotal), users.name)
     .limit(limit);
 }
+
+/** Posição da participante no ranking (1 = primeira). Empates dividem a posição. */
+export async function getUserRank(userId: string) {
+  const ranking = await getRanking(1000);
+  const me = ranking.find((r) => r.id === userId);
+  if (!me) return null;
+  return { position: ranking.filter((r) => r.total > me.total).length + 1, of: ranking.length };
+}
