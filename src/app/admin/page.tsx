@@ -75,7 +75,7 @@ export default async function AdminHomePage() {
             <li key={href + label}>
               <Link
                 href={href}
-                className="group flex h-full flex-col gap-3 rounded-2xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-violet/40 hover:shadow-md hover:shadow-violet/5"
+                className="group flex h-full flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:border-violet/40 hover:shadow-lift"
               >
                 <span className="grid size-10 place-items-center rounded-xl bg-linear-135 from-iris to-orchid text-white">
                   <Icon className="size-5" aria-hidden />
@@ -118,7 +118,7 @@ export default async function AdminHomePage() {
               <li key={e.id}>
                 <Link
                   href={`/admin/eventos/${e.id}`}
-                  className="flex items-center gap-4 rounded-2xl border border-line bg-white p-3 pr-4 hover:border-violet/40"
+                  className="flex items-center gap-4 rounded-2xl border border-line bg-white p-3 pr-4 shadow-soft hover:border-violet/40"
                 >
                   <DateTile date={e.startsAt} />
                   <span className="min-w-0 flex-1 truncate font-semibold">{e.title}</span>

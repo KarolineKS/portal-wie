@@ -30,7 +30,7 @@ export default async function AdminEventsPage() {
           Crie o primeiro evento para ele aparecer na agenda das participantes.
         </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-soft">
           <table className="w-full text-left text-sm">
             <thead className="bg-mist font-mono text-xs text-ink-soft uppercase">
               <tr>

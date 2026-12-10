@@ -35,7 +35,10 @@ export default async function DirectoryPage() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {members.map((m) => (
-            <li key={m.id} className="flex flex-col rounded-2xl border border-line bg-white p-5">
+            <li
+              key={m.id}
+              className="flex flex-col rounded-2xl border border-line bg-white p-5 shadow-soft"
+            >
               <Link href={`/participantes/${m.id}`} className="group flex items-center gap-3">
                 <Avatar name={m.name} userId={m.id} photo={m.avatarKey} size="lg" />
                 <span className="min-w-0">

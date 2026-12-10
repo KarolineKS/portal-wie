@@ -32,7 +32,7 @@ export function QuestionsPanel({
       ) : (
         <ul className="space-y-3">
           {questions.map((q) => (
-            <li key={q.id} className="rounded-2xl border border-line bg-white p-4">
+            <li key={q.id} className="rounded-2xl border border-line bg-white p-4 shadow-soft">
               <div className="flex items-start gap-3">
                 <Avatar name={q.authorName} userId={q.authorId} photo={q.authorAvatar} size="sm" />
                 <div className="min-w-0 flex-1">

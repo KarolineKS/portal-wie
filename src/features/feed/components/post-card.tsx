@@ -21,7 +21,7 @@ export function PostCard({ post, viewer }: { post: FeedPost; viewer: CurrentUser
   const canDelete = (authorId: string) => viewer.role === "admin" || viewer.id === authorId;
 
   return (
-    <article className="rounded-2xl border border-line bg-white p-5">
+    <article className="rounded-2xl border border-line bg-white p-5 shadow-soft">
       <header className="flex items-start gap-3">
         <span
           aria-hidden

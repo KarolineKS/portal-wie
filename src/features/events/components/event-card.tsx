@@ -15,7 +15,7 @@ export function EventRow({ event, now }: { event: EventListItem; now: Date }) {
     <li>
       <Link
         href={`/eventos/${event.id}`}
-        className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-3 pr-4 transition hover:border-violet/40 hover:shadow-md hover:shadow-violet/5"
+        className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-3 pr-4 shadow-soft transition hover:border-violet/40 hover:shadow-lift"
       >
         <DateTile date={event.startsAt} />
         <div className="min-w-0 flex-1">

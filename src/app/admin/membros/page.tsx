@@ -23,7 +23,7 @@ export default async function AdminMembersPage() {
       {members.length === 0 ? (
         <EmptyState title="Ninguém cadastrado ainda" />
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
           {members.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4">
               <div className="min-w-48 flex-1">

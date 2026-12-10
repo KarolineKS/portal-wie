@@ -27,7 +27,7 @@ function detail(m: Item) {
 
 export function MaterialList({ items, canDelete = false }: { items: Item[]; canDelete?: boolean }) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
       {items.map((m) => {
         const { Icon, tone } = KIND[m.kind];
         return (
