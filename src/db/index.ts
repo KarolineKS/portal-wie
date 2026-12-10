@@ -7,7 +7,8 @@ import * as schema from "./schema";
 type Db = ReturnType<typeof createDb>;
 
 function createDb() {
-  const client = postgres(env().DATABASE_URL, { max: 10 });
+  // prepare: false é exigido pelo pooler do Supabase em modo transaction (porta 6543).
+  const client = postgres(env().DATABASE_URL, { max: 10, prepare: false });
   return drizzle(client, { schema });
 }
 
