@@ -1,16 +1,38 @@
 import Image from "next/image";
 import Link from "next/link";
+import { cn } from "@/components/ui/cn";
 import logo from "../../public/brand/logo.png";
 import mark from "../../public/brand/mark.png";
 
-export function Logo({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
+export function Logo({
+  href = "/",
+  compact = false,
+  tone = "light",
+}: {
+  href?: string;
+  compact?: boolean;
+  /** `dark` para fundos escuros. */
+  tone?: "light" | "dark";
+}) {
   return (
     <Link href={href} className="flex items-center gap-2.5" aria-label="WIE Vision Academy, início">
       <Image src={mark} alt="" width={40} height={40} priority className="size-10" />
       {!compact && (
         <span className="leading-tight">
-          <span className="block font-display text-base font-bold text-ink">WIE Vision</span>
-          <span className="block font-mono text-[10px] tracking-[0.2em] text-violet uppercase">
+          <span
+            className={cn(
+              "block font-display text-base font-bold",
+              tone === "dark" ? "text-white" : "text-ink",
+            )}
+          >
+            WIE Vision
+          </span>
+          <span
+            className={cn(
+              "block font-mono text-[10px] tracking-[0.2em] uppercase",
+              tone === "dark" ? "text-gold" : "text-violet",
+            )}
+          >
             Academy
           </span>
         </span>
