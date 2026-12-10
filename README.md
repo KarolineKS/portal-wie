@@ -67,6 +67,10 @@ Toda página e Server Action protegida chama `requireUser()` ou `requireAdmin()`
 
 Datas são salvas em UTC e exibidas no fuso `America/Sao_Paulo` (`src/lib/dates.ts`).
 
+## Textos do evento
+
+Nome, chamada, público-alvo, link do grupo de WhatsApp e Instagram ficam em `src/features/site/config.ts`. Edite ali para atualizar o site.
+
 ## Logo
 
 `public/brand/logo.png` é o logo completo, usado na página inicial e no login. `public/brand/mark.png` é só a íris, usada no topo e nos ícones (`src/app/icon.png`, `apple-icon.png` e `favicon.ico`). Para trocar o logo, substitua esses arquivos mantendo os nomes.

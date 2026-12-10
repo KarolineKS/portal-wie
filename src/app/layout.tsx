@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { Instrument_Sans, JetBrains_Mono, Montserrat } from "next/font/google";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
+// Mesma família geométrica do material de divulgação do evento.
+const display = Montserrat({
   variable: "--font-display-face",
   subsets: ["latin"],
-  weight: ["500", "700", "800"],
+  weight: ["600", "700", "800", "900"],
 });
 
 const body = Instrument_Sans({
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s · WIE Vision Academy",
   },
   description:
-    "Portal do IEEE Women in Engineering: agenda de eventos, materiais das aulas, pontuação, comunidade e sorteios.",
+    "Treinamento prático em Visão Computacional e PDI promovido pelo IEEE WIE: programação, gravações, atividades, ranking e comunidade.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
