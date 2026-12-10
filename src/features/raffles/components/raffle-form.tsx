@@ -3,7 +3,7 @@
 import { useActionState, useRef } from "react";
 import { Field, FormMessage, inputClass } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { type ActionState, initialActionState } from "@/lib/action-state";
+import { type ActionState, fieldDefault, initialActionState } from "@/lib/action-state";
 import { createRaffle } from "../admin-actions";
 
 export function RaffleForm({ events }: { events: { id: string; title: string }[] }) {
@@ -21,6 +21,7 @@ export function RaffleForm({ events }: { events: { id: string; title: string }[]
       <Field
         label="Título"
         name="title"
+        defaultValue={fieldDefault(state, "title")}
         required
         placeholder="Sorteio de fim de semestre"
         errors={e.title}
@@ -28,12 +29,19 @@ export function RaffleForm({ events }: { events: { id: string; title: string }[]
       <Field
         label="Prêmio"
         name="prize"
+        defaultValue={fieldDefault(state, "prize")}
         required
         placeholder="Kit de livros de engenharia"
         errors={e.prize}
       />
       <Field label="Descrição" name="description" errors={e.description}>
-        <textarea id="description" name="description" rows={3} className={inputClass} />
+        <textarea
+          id="description"
+          name="description"
+          defaultValue={fieldDefault(state, "description")}
+          rows={3}
+          className={inputClass}
+        />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
@@ -42,7 +50,7 @@ export function RaffleForm({ events }: { events: { id: string; title: string }[]
           type="number"
           min={1}
           max={50}
-          defaultValue={1}
+          defaultValue={fieldDefault(state, "winnersCount", 1)}
           required
           errors={e.winnersCount}
         />
@@ -51,12 +59,18 @@ export function RaffleForm({ events }: { events: { id: string; title: string }[]
           name="minPoints"
           type="number"
           min={0}
-          defaultValue={0}
+          defaultValue={fieldDefault(state, "minPoints", 0)}
           errors={e.minPoints}
         />
       </div>
       <Field label="Só quem esteve no evento (opcional)" name="eventId" errors={e.eventId}>
-        <select id="eventId" name="eventId" defaultValue="" className={inputClass}>
+        <select
+          id="eventId"
+          name="eventId"
+          key={fieldDefault(state, "eventId") ?? ""}
+          defaultValue={fieldDefault(state, "eventId", "")}
+          className={inputClass}
+        >
           <option value="">Qualquer participante</option>
           {events.map((ev) => (
             <option key={ev.id} value={ev.id}>

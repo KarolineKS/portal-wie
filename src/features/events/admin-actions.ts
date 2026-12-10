@@ -29,8 +29,9 @@ function toRow(data: ReturnType<typeof eventSchema.parse>) {
 
 export async function createEvent(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const admin = await requireAdmin();
-  const parsed = eventSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return fromZodError(parsed.error);
+  const values = formToObject(formData);
+  const parsed = eventSchema.safeParse(values);
+  if (!parsed.success) return fromZodError(parsed.error, values);
 
   const [created] = await getDb()
     .insert(events)
@@ -48,8 +49,9 @@ export async function updateEvent(
 ): Promise<ActionState> {
   await requireAdmin();
   const id = idSchema.parse(eventId);
-  const parsed = eventSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return fromZodError(parsed.error);
+  const values = formToObject(formData);
+  const parsed = eventSchema.safeParse(values);
+  if (!parsed.success) return fromZodError(parsed.error, values);
 
   await getDb().update(events).set(toRow(parsed.data)).where(eq(events.id, id));
   revalidatePath("/", "layout");

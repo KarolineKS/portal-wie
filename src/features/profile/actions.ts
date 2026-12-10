@@ -10,8 +10,9 @@ import { profileSchema } from "./schemas";
 
 export async function updateProfile(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  const parsed = profileSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return fromZodError(parsed.error);
+  const values = formToObject(formData);
+  const parsed = profileSchema.safeParse(values);
+  if (!parsed.success) return fromZodError(parsed.error, values);
 
   const { name, course, linkedinUrl, bio } = parsed.data;
   await getDb()

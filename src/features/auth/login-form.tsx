@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 import { Field, FormMessage } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { initialActionState } from "@/lib/action-state";
+import { fieldDefault, initialActionState } from "@/lib/action-state";
 import { login } from "./actions";
 
 export function LoginForm() {
@@ -19,6 +19,7 @@ export function LoginForm() {
       <Field
         label="E-mail"
         name="email"
+        defaultValue={fieldDefault(state, "email")}
         type="email"
         autoComplete="email"
         required

@@ -14,8 +14,9 @@ import { raffleSchema } from "./schemas";
 
 export async function createRaffle(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireAdmin();
-  const parsed = raffleSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return fromZodError(parsed.error);
+  const values = formToObject(formData);
+  const parsed = raffleSchema.safeParse(values);
+  if (!parsed.success) return fromZodError(parsed.error, values);
 
   await getDb()
     .insert(raffles)

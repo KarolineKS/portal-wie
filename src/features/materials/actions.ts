@@ -19,8 +19,9 @@ export async function addMaterial(
   await requireAdmin();
   const targetEventId = eventId === null ? null : idSchema.parse(eventId);
 
-  const parsed = materialSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return fromZodError(parsed.error);
+  const values = formToObject(formData);
+  const parsed = materialSchema.safeParse(values);
+  if (!parsed.success) return fromZodError(parsed.error, values);
 
   if (parsed.data.kind === "link") {
     await getDb().insert(materials).values({
@@ -32,7 +33,11 @@ export async function addMaterial(
   } else {
     const file = formData.get("file");
     if (!(file instanceof File) || file.size === 0) {
-      return { error: "Escolha um arquivo.", fieldErrors: { file: ["Escolha um arquivo."] } };
+      return {
+        error: "Escolha um arquivo.",
+        fieldErrors: { file: ["Escolha um arquivo."] },
+        values,
+      };
     }
     try {
       const saved = await saveUpload(file);
@@ -47,7 +52,7 @@ export async function addMaterial(
       });
     } catch (error) {
       if (error instanceof UploadError)
-        return { error: error.message, fieldErrors: { file: [error.message] } };
+        return { error: error.message, fieldErrors: { file: [error.message] }, values };
       throw error;
     }
   }

@@ -20,8 +20,9 @@ const adjustSchema = z.object({
 /** Lançamento manual (positivo ou negativo) feito pela organização. */
 export async function adjustPoints(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const admin = await requireAdmin();
-  const parsed = adjustSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return fromZodError(parsed.error);
+  const values = formToObject(formData);
+  const parsed = adjustSchema.safeParse(values);
+  if (!parsed.success) return fromZodError(parsed.error, values);
 
   await getDb()
     .insert(pointEntries)

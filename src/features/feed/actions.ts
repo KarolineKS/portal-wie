@@ -14,8 +14,9 @@ const canModerate = (user: CurrentUser, authorId: string) =>
 
 export async function createPost(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  const parsed = postSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return fromZodError(parsed.error);
+  const values = formToObject(formData);
+  const parsed = postSchema.safeParse(values);
+  if (!parsed.success) return fromZodError(parsed.error, values);
 
   await getDb()
     .insert(posts)
@@ -41,8 +42,9 @@ export async function addComment(
 ): Promise<ActionState> {
   const user = await requireUser();
   const id = z.uuid().parse(postId);
-  const parsed = commentSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return fromZodError(parsed.error);
+  const values = formToObject(formData);
+  const parsed = commentSchema.safeParse(values);
+  if (!parsed.success) return fromZodError(parsed.error, values);
 
   await getDb()
     .insert(comments)
