@@ -1,0 +1,101 @@
+import "server-only";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import { getDb } from "@/db";
+import { activities, events, submissions, users } from "@/db/schema";
+
+const activityFields = {
+  id: activities.id,
+  title: activities.title,
+  dueAt: activities.dueAt,
+  points: activities.points,
+  eventId: activities.eventId,
+  eventTitle: events.title,
+};
+
+/** Atividades com a situação da entrega da participante, prazo mais próximo primeiro. */
+export async function listActivitiesForUser(userId: string, eventId?: string) {
+  return getDb()
+    .select({ ...activityFields, status: submissions.status })
+    .from(activities)
+    .leftJoin(events, eq(events.id, activities.eventId))
+    .leftJoin(
+      submissions,
+      and(eq(submissions.activityId, activities.id), eq(submissions.userId, userId)),
+    )
+    .where(eventId ? eq(activities.eventId, eventId) : undefined)
+    .orderBy(sql`${activities.dueAt} asc nulls last`, desc(activities.createdAt));
+}
+
+export type UserActivity = Awaited<ReturnType<typeof listActivitiesForUser>>[number];
+
+export async function getActivity(id: string) {
+  const [row] = await getDb()
+    .select({ activity: activities, eventTitle: events.title })
+    .from(activities)
+    .leftJoin(events, eq(events.id, activities.eventId))
+    .where(eq(activities.id, id))
+    .limit(1);
+  return row ? { ...row.activity, eventTitle: row.eventTitle } : null;
+}
+
+export async function getUserSubmission(activityId: string, userId: string) {
+  const [row] = await getDb()
+    .select()
+    .from(submissions)
+    .where(and(eq(submissions.activityId, activityId), eq(submissions.userId, userId)))
+    .limit(1);
+  return row ?? null;
+}
+
+/* ---------- Admin ---------- */
+
+export async function listActivitiesForAdmin() {
+  const pending = sql<number>`count(*) filter (where ${submissions.status} = 'submitted')::int`;
+  return getDb()
+    .select({ ...activityFields, total: count(submissions.id), pending })
+    .from(activities)
+    .leftJoin(events, eq(events.id, activities.eventId))
+    .leftJoin(submissions, eq(submissions.activityId, activities.id))
+    .groupBy(activities.id, events.title)
+    .orderBy(sql`${activities.dueAt} desc nulls first`, desc(activities.createdAt));
+}
+
+export async function listSubmissionsForActivity(activityId: string) {
+  return getDb()
+    .select({
+      id: submissions.id,
+      status: submissions.status,
+      text: submissions.text,
+      linkUrl: submissions.linkUrl,
+      fileName: submissions.fileName,
+      fileKey: submissions.fileKey,
+      sizeBytes: submissions.sizeBytes,
+      feedback: submissions.feedback,
+      submittedAt: submissions.submittedAt,
+      userId: users.id,
+      userName: users.name,
+      userEmail: users.email,
+    })
+    .from(submissions)
+    .innerJoin(users, eq(users.id, submissions.userId))
+    .where(eq(submissions.activityId, activityId))
+    .orderBy(
+      sql`case ${submissions.status} when 'submitted' then 0 when 'changes_requested' then 1 else 2 end`,
+      asc(submissions.submittedAt),
+    );
+}
+
+export type AdminSubmission = Awaited<ReturnType<typeof listSubmissionsForActivity>>[number];
+
+export async function countPendingSubmissions() {
+  const [row] = await getDb()
+    .select({ n: count() })
+    .from(submissions)
+    .where(eq(submissions.status, "submitted"));
+  return row?.n ?? 0;
+}
+
+export async function countMembers() {
+  const [row] = await getDb().select({ n: count() }).from(users).where(eq(users.role, "member"));
+  return row?.n ?? 0;
+}
