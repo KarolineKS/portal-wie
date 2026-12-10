@@ -55,7 +55,7 @@ export const events = pgTable(
   (t) => [index("events_starts_at_idx").on(t.startsAt)],
 );
 
-export const materialKindEnum = pgEnum("material_kind", ["file", "link"]);
+export const materialKindEnum = pgEnum("material_kind", ["file", "link", "recording"]);
 
 /** Material de aula ou documento geral (quando `eventId` é nulo). */
 export const materials = pgTable(

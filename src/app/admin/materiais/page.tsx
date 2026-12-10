@@ -22,7 +22,11 @@ export default async function AdminMaterialsPage() {
       />
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <MaterialForm action={addMaterial.bind(null, null)} maxMb={env().UPLOAD_MAX_MB} />
+          <MaterialForm
+            action={addMaterial.bind(null, null)}
+            maxMb={env().UPLOAD_MAX_MB}
+            kinds={["file", "link"]}
+          />
         </Card>
         {materials.length > 0 && <MaterialList items={materials} canDelete />}
       </div>
