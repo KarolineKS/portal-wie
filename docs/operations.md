@@ -11,14 +11,15 @@ Como publicar, manter e recuperar o portal em produção.
 
 ## Variáveis de ambiente
 
-| Variável         | Obrigatória | Descrição                                                                                  |
-| ---------------- | ----------- | ------------------------------------------------------------------------------------------ |
-| `DATABASE_URL`   | sim         | Conexão usada pelo portal. No Supabase, o Transaction pooler (porta 6543).                 |
-| `DIRECT_URL`     | no Supabase | Conexão para migrations: Session pooler ou direta (porta 5432).                            |
-| `SESSION_SECRET` | sim         | 32+ caracteres. `openssl rand -base64 32`.                                                 |
-| `UPLOAD_DIR`     | não         | Pasta dos arquivos. Padrão `./storage/uploads`.                                            |
-| `UPLOAD_MAX_MB`  | não         | Limite por arquivo. Padrão 20. O limite das Server Actions é 25 MB, então não passe de 24. |
-| `SEED_ADMIN_*`   | só no seed  | E-mail, senha e nome da primeira admin.                                                    |
+| Variável              | Obrigatória | Descrição                                                                                                              |
+| --------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`        | sim         | Conexão usada pelo portal. No Supabase, o Transaction pooler (porta 6543).                                             |
+| `DIRECT_URL`          | no Supabase | Conexão para migrations: Session pooler ou direta (porta 5432).                                                        |
+| `SESSION_SECRET`      | sim         | 32+ caracteres. `openssl rand -base64 32`.                                                                             |
+| `UPLOAD_DIR`          | não         | Pasta dos arquivos. Padrão `./storage/uploads`.                                                                        |
+| `UPLOAD_MAX_MB`       | não         | Limite por arquivo. Padrão 20. O limite das Server Actions é 25 MB, então não passe de 24.                             |
+| `UPLOAD_VIDEO_MAX_MB` | não         | Limite dos arquivos enviados pelo envio de materiais, inclusive vídeos. Padrão 2048 (2 GB). Confira o espaço em disco. |
+| `SEED_ADMIN_*`        | só no seed  | E-mail, senha e nome da primeira admin.                                                                                |
 
 O portal valida as variáveis quando usa o banco pela primeira vez e para com uma mensagem clara se faltar alguma.
 
@@ -55,6 +56,10 @@ A gravação fica no Drive de quem gravou, na pasta **Meet Recordings**, e nasce
 2. **Copiar link** e colar em Gravação, na página do evento (admin ou área da palestrante).
 
 O portal aceita os formatos `drive.google.com/file/d/…`, `open?id=…` e `uc?id=…` e toca o vídeo na página da aula. Se o link continuar restrito, o player mostra "pedir acesso" e a página oferece "Abrir no Google Drive". O link da sala (`meet.google.com/…`) é recusado com uma explicação.
+
+## Vídeos enviados do computador
+
+Vídeos sobem direto para o disco do servidor (`UPLOAD_DIR`), sem passar pelo limite das Server Actions, e tocam na página da aula com avanço e retrocesso (requisições com `Range`). Uma aula de 1 h em 720p ocupa algo entre 300 MB e 1 GB. Acompanhe o espaço livre. Se ficar apertado, prefira publicar as gravações do Meet pelo link do Drive.
 
 ## Backup
 
