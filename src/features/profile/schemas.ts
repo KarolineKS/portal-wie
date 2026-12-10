@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 export const linkedinUrlSchema = z
-  .url("Cole o link completo do seu perfil, ex.: https://www.linkedin.com/in/seu-nome")
+  .url({
+    protocol: /^https?$/,
+    error: "Cole o link completo do seu perfil, ex.: https://www.linkedin.com/in/seu-nome",
+  })
   .refine((value) => {
     try {
       const host = new URL(value).hostname;
