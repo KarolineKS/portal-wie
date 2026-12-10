@@ -1,7 +1,17 @@
-import { FileText, Link2, PlayCircle, Trash2 } from "lucide-react";
+import {
+  FileText,
+  Film,
+  FolderOpen,
+  Link2,
+  PlayCircle,
+  Presentation,
+  Sheet,
+  Trash2,
+} from "lucide-react";
 import type { Material } from "@/db/schema";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { formatBytes } from "@/lib/uploads";
+import { formatBytes, isVideoName } from "@/lib/uploads";
+import { googleLink } from "../google";
 import { deleteMaterial } from "../actions";
 
 type Item = Pick<Material, "id" | "title" | "kind" | "url" | "fileName" | "sizeBytes">;
@@ -16,7 +26,24 @@ const KIND = {
   recording: { Icon: PlayCircle, tone: "bg-orchid/10 text-orchid" },
 };
 
+function look(m: Item) {
+  if (m.kind === "file" && isVideoName(m.fileName))
+    return { Icon: Film, tone: "bg-orchid/10 text-orchid" };
+  if (m.kind === "link") {
+    const g = googleLink(m.url ?? "");
+    if (g?.kind === "folder") return { Icon: FolderOpen, tone: "bg-gold/15 text-[#8a6614]" };
+    if (g?.kind === "slides") return { Icon: Presentation, tone: "bg-gold/15 text-[#8a6614]" };
+    if (g?.kind === "sheets") return { Icon: Sheet, tone: "bg-success/10 text-success" };
+    if (g) return { Icon: FileText, tone: "bg-iris/10 text-iris" };
+  }
+  return KIND[m.kind];
+}
+
 function detail(m: Item) {
+  if (m.kind === "link") {
+    const g = googleLink(m.url ?? "");
+    if (g) return g.label;
+  }
   if (m.kind === "file") {
     const ext = m.fileName?.split(".").pop()?.toUpperCase();
     return [ext, formatBytes(m.sizeBytes)].filter(Boolean).join(" · ");
@@ -29,7 +56,7 @@ export function MaterialList({ items, canDelete = false }: { items: Item[]; canD
   return (
     <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
       {items.map((m) => {
-        const { Icon, tone } = KIND[m.kind];
+        const { Icon, tone } = look(m);
         return (
           <li key={m.id} className="group flex items-center gap-3 px-4 py-3 hover:bg-mist/60">
             <span
