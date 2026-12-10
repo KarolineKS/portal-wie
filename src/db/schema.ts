@@ -110,7 +110,41 @@ export const pointEntries = pgTable(
   ],
 );
 
+export const postKindEnum = pgEnum("post_kind", ["insight", "linkedin", "oportunidade", "duvida"]);
+
+export const posts = pgTable(
+  "posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: postKindEnum("kind").notNull().default("insight"),
+    content: text("content").notNull(),
+    linkUrl: text("link_url"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("posts_created_at_idx").on(t.createdAt)],
+);
+
+export const comments = pgTable(
+  "comments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    content: text("content").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("comments_post_id_idx").on(t.postId)],
+);
+
 export type User = typeof users.$inferSelect;
 export type Role = User["role"];
 export type Event = typeof events.$inferSelect;
 export type Material = typeof materials.$inferSelect;
+export type PostKind = (typeof postKindEnum.enumValues)[number];
