@@ -19,6 +19,7 @@ export const config = {
   matcher: [
     "/painel/:path*",
     "/perfil/:path*",
+    "/participantes/:path*",
     "/eventos/:path*",
     "/calendario/:path*",
     "/materiais/:path*",
