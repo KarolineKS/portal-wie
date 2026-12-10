@@ -1,5 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
+  boolean,
   index,
   integer,
   pgEnum,
@@ -104,6 +106,10 @@ export const pointEntries = pgTable(
     reason: text("reason").notNull(),
     /** Preenchido quando os pontos vêm da presença num evento. */
     eventId: uuid("event_id").references(() => events.id, { onDelete: "cascade" }),
+    /** Preenchido quando os pontos vêm de uma atividade aprovada. */
+    activityId: uuid("activity_id").references((): AnyPgColumn => activities.id, {
+      onDelete: "cascade",
+    }),
     createdById: uuid("created_by_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
@@ -112,6 +118,9 @@ export const pointEntries = pgTable(
     uniqueIndex("point_entries_attendance_uq")
       .on(t.userId, t.eventId)
       .where(sql`${t.eventId} is not null`),
+    uniqueIndex("point_entries_activity_uq")
+      .on(t.userId, t.activityId)
+      .where(sql`${t.activityId} is not null`),
   ],
 );
 
@@ -177,8 +186,67 @@ export const raffleWinners = pgTable(
   (t) => [primaryKey({ columns: [t.raffleId, t.userId] })],
 );
 
+/** Tarefa que a organização passa, como no Google Classroom. */
+export const activities = pgTable(
+  "activities",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    instructions: text("instructions"),
+    /** Aula a que a atividade pertence (opcional). */
+    eventId: uuid("event_id").references(() => events.id, { onDelete: "set null" }),
+    /** Sem prazo quando nulo. */
+    dueAt: timestamp("due_at", { withTimezone: true }),
+    points: integer("points").notNull().default(10),
+    acceptsFile: boolean("accepts_file").notNull().default(true),
+    acceptsLink: boolean("accepts_link").notNull().default(true),
+    acceptsText: boolean("accepts_text").notNull().default(true),
+    createdById: uuid("created_by_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("activities_due_at_idx").on(t.dueAt)],
+);
+
+export const submissionStatusEnum = pgEnum("submission_status", [
+  "submitted",
+  "approved",
+  "changes_requested",
+]);
+
+/** Entrega de uma participante. Uma por atividade; reenviar substitui a anterior. */
+export const submissions = pgTable(
+  "submissions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    activityId: uuid("activity_id")
+      .notNull()
+      .references(() => activities.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    text: text("text"),
+    linkUrl: text("link_url"),
+    fileKey: text("file_key"),
+    fileName: text("file_name"),
+    mimeType: text("mime_type"),
+    sizeBytes: integer("size_bytes"),
+    status: submissionStatusEnum("status").notNull().default("submitted"),
+    feedback: text("feedback"),
+    reviewedById: uuid("reviewed_by_id").references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("submissions_activity_user_uq").on(t.activityId, t.userId),
+    index("submissions_status_idx").on(t.status),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type Role = User["role"];
 export type Event = typeof events.$inferSelect;
 export type Material = typeof materials.$inferSelect;
 export type PostKind = (typeof postKindEnum.enumValues)[number];
+export type Activity = typeof activities.$inferSelect;
+export type Submission = typeof submissions.$inferSelect;
+export type SubmissionStatus = Submission["status"];
