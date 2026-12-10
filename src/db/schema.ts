@@ -281,6 +281,55 @@ export const questions = pgTable(
   (t) => [index("questions_event_idx").on(t.eventId)],
 );
 
+/** Modelo de certificado: quais aulas contam, quantas presenças são exigidas e quando foi liberado. */
+export const certificates = pgTable("certificates", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  /** Texto do corpo, ex.: "participou do treinamento prático em Visão Computacional e PDI". */
+  description: text("description").notNull(),
+  workloadHours: integer("workload_hours").notNull(),
+  minAttendances: integer("min_attendances").notNull(),
+  signerName: text("signer_name").notNull(),
+  signerRole: text("signer_role").notNull(),
+  /** Nulo enquanto não foi liberado para as participantes. */
+  releasedAt: timestamp("released_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export const certificateEvents = pgTable(
+  "certificate_events",
+  {
+    certificateId: uuid("certificate_id")
+      .notNull()
+      .references(() => certificates.id, { onDelete: "cascade" }),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.certificateId, t.eventId] })],
+);
+
+/** Certificado emitido para uma pessoa. O código é público e serve para verificar a autenticidade. */
+export const issuedCertificates = pgTable(
+  "issued_certificates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    certificateId: uuid("certificate_id")
+      .notNull()
+      .references(() => certificates.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    code: text("code").notNull().unique(),
+    /** Nome como saiu no certificado, para a verificação não mudar se a pessoa editar o perfil. */
+    holderName: text("holder_name").notNull(),
+    /** Concedido manualmente pela organização, sem cumprir o mínimo de presenças. */
+    manual: boolean("manual").notNull().default(false),
+    issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("issued_certificates_cert_user_uq").on(t.certificateId, t.userId)],
+);
+
 export type User = typeof users.$inferSelect;
 export type Role = User["role"];
 export type Event = typeof events.$inferSelect;
@@ -289,3 +338,4 @@ export type PostKind = (typeof postKindEnum.enumValues)[number];
 export type Activity = typeof activities.$inferSelect;
 export type Submission = typeof submissions.$inferSelect;
 export type SubmissionStatus = Submission["status"];
+export type Certificate = typeof certificates.$inferSelect;

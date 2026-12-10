@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Award,
   CalendarDays,
   ClipboardList,
   CalendarRange,
@@ -37,6 +38,7 @@ const ICONS: Record<NavIcon, typeof Home> = {
   raffle: Sparkles,
   members: UserCog,
   tasks: ClipboardList,
+  award: Award,
 };
 
 function isActive(pathname: string | null, item: NavItem) {
