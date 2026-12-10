@@ -11,7 +11,8 @@ export type NavIcon =
   | "plus"
   | "docs"
   | "raffle"
-  | "members";
+  | "members"
+  | "tasks";
 
 export type NavItem = { href: string; label: string; icon: NavIcon; exact?: boolean };
 
@@ -20,6 +21,7 @@ export const memberNav: NavItem[] = [
   { href: "/eventos", label: "Agenda", icon: "agenda" },
   { href: "/calendario", label: "Calendário", icon: "calendar" },
   { href: "/materiais", label: "Aulas e materiais", icon: "library" },
+  { href: "/atividades", label: "Atividades", icon: "tasks" },
   { href: "/ranking", label: "Ranking", icon: "trophy" },
   { href: "/sorteios", label: "Sorteios", icon: "gift" },
   { href: "/comunidade", label: "Comunidade", icon: "community", exact: true },
@@ -29,6 +31,7 @@ export const memberNav: NavItem[] = [
 export const adminNav: NavItem[] = [
   { href: "/admin", label: "Visão geral", icon: "admin", exact: true },
   { href: "/admin/eventos", label: "Eventos e aulas", icon: "agenda" },
+  { href: "/admin/atividades", label: "Atividades e entregas", icon: "tasks" },
   { href: "/admin/materiais", label: "Documentos gerais", icon: "docs" },
   { href: "/admin/sorteios", label: "Sorteios", icon: "raffle" },
   { href: "/admin/membros", label: "Participantes e pontos", icon: "members" },

@@ -2,6 +2,7 @@
 
 import {
   CalendarDays,
+  ClipboardList,
   CalendarRange,
   FolderOpen,
   Gift,
@@ -35,6 +36,7 @@ const ICONS: Record<NavIcon, typeof Home> = {
   docs: FolderOpen,
   raffle: Sparkles,
   members: UserCog,
+  tasks: ClipboardList,
 };
 
 function isActive(pathname: string | null, item: NavItem) {
