@@ -1,52 +1,70 @@
+import { FileText, Link2, PlayCircle, Trash2 } from "lucide-react";
 import type { Material } from "@/db/schema";
-import { formatBytes } from "@/lib/uploads";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { formatBytes } from "@/lib/uploads";
 import { deleteMaterial } from "../actions";
 
 type Item = Pick<Material, "id" | "title" | "kind" | "url" | "fileName" | "sizeBytes">;
 
 export function materialHref(m: Pick<Material, "id" | "kind" | "url">) {
-  return m.kind === "link" ? m.url! : `/api/arquivos/${m.id}`;
+  return m.kind === "file" ? `/api/arquivos/${m.id}` : m.url!;
+}
+
+const KIND = {
+  file: { Icon: FileText, tone: "bg-iris/10 text-iris" },
+  link: { Icon: Link2, tone: "bg-violet/10 text-violet" },
+  recording: { Icon: PlayCircle, tone: "bg-orchid/10 text-orchid" },
+};
+
+function detail(m: Item) {
+  if (m.kind === "file") {
+    const ext = m.fileName?.split(".").pop()?.toUpperCase();
+    return [ext, formatBytes(m.sizeBytes)].filter(Boolean).join(" · ");
+  }
+  const host = URL.canParse(m.url ?? "") ? new URL(m.url!).hostname.replace(/^www\./, "") : "";
+  return m.kind === "recording" ? `Gravação · ${host}` : host;
 }
 
 export function MaterialList({ items, canDelete = false }: { items: Item[]; canDelete?: boolean }) {
   return (
     <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
-      {items.map((m) => (
-        <li key={m.id} className="flex items-center gap-3 px-4 py-3">
-          <span
-            aria-hidden
-            className="grid size-9 shrink-0 place-items-center rounded-lg bg-mist font-mono text-[10px] font-semibold text-violet uppercase"
-          >
-            {m.kind === "link" ? "link" : (m.fileName?.split(".").pop() ?? "arq")}
-          </span>
-          <a
-            href={materialHref(m)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-w-0 flex-1 hover:text-violet"
-          >
-            <span className="block truncate font-medium">{m.title}</span>
-            <span className="block truncate text-xs text-ink-soft">
-              {m.kind === "link"
-                ? new URL(m.url!).hostname
-                : `${m.fileName} · ${formatBytes(m.sizeBytes)}`}
+      {items.map((m) => {
+        const { Icon, tone } = KIND[m.kind];
+        return (
+          <li key={m.id} className="group flex items-center gap-3 px-4 py-3 hover:bg-mist/60">
+            <span
+              aria-hidden
+              className={`grid size-10 shrink-0 place-items-center rounded-xl ${tone}`}
+            >
+              <Icon className="size-5" />
             </span>
-          </a>
-          {canDelete && (
-            <form action={deleteMaterial.bind(null, m.id)}>
-              <SubmitButton
-                variant="ghost"
-                pendingLabel="…"
-                confirm={`Remover "${m.title}"?`}
-                className="text-danger"
-              >
-                Remover
-              </SubmitButton>
-            </form>
-          )}
-        </li>
-      ))}
+            <a
+              href={materialHref(m)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-w-0 flex-1"
+            >
+              <span className="block truncate font-semibold group-hover:text-violet">
+                {m.title}
+              </span>
+              <span className="block truncate text-xs text-ink-soft">{detail(m)}</span>
+            </a>
+            {canDelete && (
+              <form action={deleteMaterial.bind(null, m.id)}>
+                <SubmitButton
+                  variant="ghost"
+                  pendingLabel="…"
+                  confirm={`Remover "${m.title}"?`}
+                  className="px-2 text-danger"
+                >
+                  <Trash2 className="size-4" aria-hidden />
+                  <span className="sr-only sm:not-sr-only">Remover</span>
+                </SubmitButton>
+              </form>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
