@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
+import { RetinaField } from "@/features/site/components/retina-field";
 import { EventPass } from "@/features/site/components/event-pass";
 import { getPublicSite } from "@/features/site/queries";
 
@@ -24,16 +25,8 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-[#f7f5ff]">
-      <div
-        aria-hidden
-        className="absolute -top-40 -left-32 size-[38rem] rounded-full bg-iris/25 blur-[120px]"
-      />
-      <div
-        aria-hidden
-        className="absolute top-1/3 -right-40 size-[34rem] rounded-full bg-orchid/20 blur-[120px]"
-      />
-      <div aria-hidden className="absolute inset-0 circuit-bg" />
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-white">
+      <RetinaField className="absolute inset-0" />
 
       <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
         <Logo />
