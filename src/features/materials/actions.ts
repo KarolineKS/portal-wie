@@ -23,11 +23,11 @@ export async function addMaterial(
   const parsed = materialSchema.safeParse(values);
   if (!parsed.success) return fromZodError(parsed.error, values);
 
-  if (parsed.data.kind === "link") {
+  if (parsed.data.kind !== "file") {
     await getDb().insert(materials).values({
       eventId: targetEventId,
       title: parsed.data.title,
-      kind: "link",
+      kind: parsed.data.kind,
       url: parsed.data.url,
     });
   } else {
@@ -58,7 +58,9 @@ export async function addMaterial(
   }
 
   revalidatePath("/", "layout");
-  return { success: "Material adicionado." };
+  return {
+    success: parsed.data.kind === "recording" ? "Gravação adicionada." : "Material adicionado.",
+  };
 }
 
 export async function deleteMaterial(materialId: string) {
