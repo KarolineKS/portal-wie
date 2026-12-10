@@ -67,7 +67,7 @@ Datas são salvas em UTC e exibidas no fuso `America/Sao_Paulo` (`src/lib/dates.
 
 ## Logo
 
-O arquivo em `public/brand/logo.svg` é provisório. Salve o logo oficial em `public/brand/` (por exemplo `logo.png`) e atualize `LOGO_SRC` em `src/components/logo.tsx`.
+`public/brand/logo.png` é o logo completo, usado na página inicial e no login. `public/brand/mark.png` é só a íris, usada no topo e nos ícones (`src/app/icon.png`, `apple-icon.png` e `favicon.ico`). Para trocar o logo, substitua esses arquivos mantendo os nomes.
 
 ## Deploy
 
