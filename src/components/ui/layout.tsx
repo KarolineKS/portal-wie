@@ -27,9 +27,24 @@ export function PageHeader({
   );
 }
 
-export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
+const cardTones = {
+  default: "border-line bg-white",
+  ink: "border-ink bg-ink text-white",
+  danger: "border-danger/30 bg-white",
+};
+
+/** Use `tone` para trocar fundo/borda; sobrescrever via className gera conflito de classes. */
+export function Card({
+  className,
+  tone = "default",
+  children,
+}: {
+  className?: string;
+  tone?: keyof typeof cardTones;
+  children: React.ReactNode;
+}) {
   return (
-    <div className={cn("rounded-2xl border border-line bg-white p-5 shadow-xs", className)}>
+    <div className={cn("rounded-2xl border p-5 shadow-xs", cardTones[tone], className)}>
       {children}
     </div>
   );

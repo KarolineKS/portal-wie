@@ -42,7 +42,7 @@ export default async function DashboardPage() {
         </section>
 
         <aside aria-labelledby="pontos">
-          <Card className="bg-ink text-white">
+          <Card tone="ink">
             <h2 id="pontos" className="font-mono text-xs tracking-widest text-gold uppercase">
               Seus pontos
             </h2>

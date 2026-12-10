@@ -135,7 +135,7 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
               </ul>
             )}
           </Card>
-          <Card className="border-danger/30">
+          <Card tone="danger">
             <h2 className="font-display text-lg font-bold text-danger">Excluir evento</h2>
             <p className="mt-1 mb-4 text-sm text-ink-soft">
               Remove o evento, os materiais e os pontos de presença dele.
