@@ -2,18 +2,37 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { cn } from "./ui/cn";
 
 export type NavItem = { href: string; label: string };
+type Variant = "top" | "side";
 
-export function NavLinks({
+/**
+ * O destaque do item ativo depende da URL, então fica atrás de um Suspense;
+ * o fallback (sem destaque) entra no HTML estático.
+ */
+export function NavLinks({ items, variant = "top" }: { items: NavItem[]; variant?: Variant }) {
+  return (
+    <Suspense fallback={<NavList items={items} variant={variant} pathname={null} />}>
+      <ActiveNavList items={items} variant={variant} />
+    </Suspense>
+  );
+}
+
+function ActiveNavList(props: { items: NavItem[]; variant: Variant }) {
+  return <NavList {...props} pathname={usePathname()} />;
+}
+
+function NavList({
   items,
-  variant = "top",
+  variant,
+  pathname,
 }: {
   items: NavItem[];
-  variant?: "top" | "side";
+  variant: Variant;
+  pathname: string | null;
 }) {
-  const pathname = usePathname();
   return (
     <ul
       className={cn(
@@ -24,8 +43,9 @@ export function NavLinks({
     >
       {items.map((item) => {
         const active =
-          pathname === item.href ||
-          (item.href !== "/admin" && pathname.startsWith(`${item.href}/`));
+          !!pathname &&
+          (pathname === item.href ||
+            (item.href !== "/admin" && pathname.startsWith(`${item.href}/`)));
         return (
           <li key={item.href}>
             <Link
