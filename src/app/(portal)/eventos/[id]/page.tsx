@@ -14,6 +14,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonClass } from "@/components/ui/button";
 import { Badge, Card, EmptyState, SectionTitle } from "@/components/ui/layout";
+import { ActivityList } from "@/features/activities/components/activity-list";
+import { listActivitiesForUser } from "@/features/activities/queries";
 import { CheckinForm } from "@/features/events/components/checkin-form";
 import { DateTile } from "@/features/events/components/date-tile";
 import { getEvent, hasAttended, listEventMaterials } from "@/features/events/queries";
@@ -34,9 +36,10 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
   const event = await getEvent(id.data);
   if (!event) notFound();
 
-  const [materials, attended] = await Promise.all([
+  const [materials, attended, tasks] = await Promise.all([
     listEventMaterials(event.id),
     hasAttended(user.id, event.id),
+    listActivitiesForUser(user.id, event.id),
   ]);
   const recordings = materials.filter((m) => m.kind === "recording");
   const files = materials.filter((m) => m.kind !== "recording");
@@ -158,6 +161,13 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
               </EmptyState>
             )}
           </section>
+
+          {tasks.length > 0 && (
+            <section aria-labelledby="atividades">
+              <SectionTitle id="atividades">Atividades da aula</SectionTitle>
+              <ActivityList items={tasks} now={now} />
+            </section>
+          )}
 
           {event.description && (
             <section aria-labelledby="sobre">

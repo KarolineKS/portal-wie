@@ -1,11 +1,21 @@
 import { count, gte } from "drizzle-orm";
-import { CalendarPlus, FolderUp, Gift, Star, Users, Video } from "lucide-react";
+import {
+  CalendarPlus,
+  ClipboardList,
+  Inbox,
+  FolderUp,
+  Gift,
+  Star,
+  Users,
+  Video,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, EmptyState, PageHeader, SectionTitle, Stat } from "@/components/ui/layout";
 import { getDb } from "@/db";
 import { events, materials, users } from "@/db/schema";
 import { DateTile } from "@/features/events/components/date-tile";
+import { countPendingSubmissions } from "@/features/activities/queries";
 import { listPastEvents } from "@/features/events/queries";
 import { requireAdmin } from "@/lib/dal";
 
@@ -25,23 +35,30 @@ const ACTIONS = [
     Icon: Video,
   },
   {
+    href: "/admin/atividades/nova",
+    label: "Nova atividade",
+    text: "Exercício com entrega",
+    Icon: ClipboardList,
+  },
+  {
     href: "/admin/materiais",
     label: "Documento geral",
     text: "Regulamento, edital, guia",
     Icon: FolderUp,
   },
   { href: "/admin/sorteios", label: "Novo sorteio", text: "Prêmio e critérios", Icon: Gift },
-  { href: "/admin/membros", label: "Lançar pontos", text: "Atividades fora das aulas", Icon: Star },
+  { href: "/admin/membros", label: "Lançar pontos", text: "Participação extra", Icon: Star },
 ];
 
 export default async function AdminHomePage() {
   await requireAdmin();
   const db = getDb();
-  const [[members], [upcoming], [files], past] = await Promise.all([
+  const [[members], [upcoming], [files], past, toReview] = await Promise.all([
     db.select({ n: count() }).from(users),
     db.select({ n: count() }).from(events).where(gte(events.endsAt, new Date())),
     db.select({ n: count() }).from(materials),
     listPastEvents(30),
+    countPendingSubmissions(),
   ]);
   const pending = past.filter((e) => e.materialCount === 0).slice(0, 5);
 
@@ -53,7 +70,7 @@ export default async function AdminHomePage() {
         <h2 id="acoes" className="sr-only">
           Ações rápidas
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {ACTIONS.map(({ href, label, text, Icon }) => (
             <li key={href + label}>
               <Link
@@ -72,6 +89,16 @@ export default async function AdminHomePage() {
           ))}
         </ul>
       </section>
+
+      {toReview > 0 && (
+        <Link
+          href="/admin/atividades"
+          className="mb-6 flex items-center gap-3 rounded-2xl border border-gold/40 bg-gold/10 p-4 font-semibold hover:bg-gold/15"
+        >
+          <Inbox className="size-5 text-[#8a6614]" aria-hidden />
+          {toReview} {toReview === 1 ? "entrega esperando" : "entregas esperando"} correção
+        </Link>
+      )}
 
       <div className="mb-10 grid gap-4 sm:grid-cols-3">
         <Stat label="Contas cadastradas" value={members.n} icon={<Users className="size-5" />} />

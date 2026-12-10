@@ -42,9 +42,17 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
         eyebrow="Eventos e aulas"
         title={event.title}
         actions={
-          <Link href={`/eventos/${event.id}`} className={buttonClass("secondary")}>
-            Ver como participante
-          </Link>
+          <>
+            <Link
+              href={`/admin/atividades/nova?aula=${event.id}`}
+              className={buttonClass("secondary")}
+            >
+              Nova atividade para esta aula
+            </Link>
+            <Link href={`/eventos/${event.id}`} className={buttonClass("secondary")}>
+              Ver como participante
+            </Link>
+          </>
         }
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">

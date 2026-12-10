@@ -28,5 +28,7 @@ export const config = {
     "/sorteios/:path*",
     "/admin/:path*",
     "/api/arquivos/:path*",
+    "/api/entregas/:path*",
+    "/atividades/:path*",
   ],
 };

@@ -7,6 +7,7 @@ Portal do IEEE Women in Engineering. A organização publica os eventos e os mat
 - **Agenda e calendário**: eventos com data, local, link da sala online e botão "Adicionar ao Google Agenda".
 - **Materiais**: depois da aula, a admin anexa arquivos (PDF, slides, planilhas, notebooks…) ou links (gravação, slides online). Também dá para publicar documentos gerais que não são de uma aula. Os arquivos só abrem para quem está logada.
 - **Pontuação e ranking**: a participante faz check-in digitando o código que a organização mostra na aula (abre 30 min antes, fecha 24 h depois do fim). A admin também pode marcar presença na mão e lançar pontos avulsos.
+- **Atividades**: a admin cria exercícios com prazo e pontos; a participante entrega arquivo, link ou texto; a admin aprova (os pontos entram no ranking) ou pede ajustes com um comentário.
 - **Comunidade**: feed com insights, oportunidades, dúvidas e troca de LinkedIn, com comentários. Tem também uma lista de quem colocou o LinkedIn no perfil.
 - **Sorteios**: a admin cria o sorteio (prêmio, número de ganhadoras, pontuação mínima, presença obrigatória num evento) e sorteia pelo portal. O resultado fica público para as participantes. Administradoras não concorrem.
 
