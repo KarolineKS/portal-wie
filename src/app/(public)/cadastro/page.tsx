@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Criar conta" };
 
 export default function RegisterPage() {
   return (
-    <AuthShell title="Criar conta">
+    <AuthShell title="Criar conta" subtitle="Leva um minuto. Depois é só fazer check-in nas aulas.">
       <RegisterForm />
     </AuthShell>
   );

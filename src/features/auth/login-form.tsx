@@ -33,7 +33,7 @@ export function LoginForm() {
         required
         errors={state.fieldErrors?.password}
       />
-      <SubmitButton pendingLabel="Entrando…" className="mt-2 w-full py-2.5">
+      <SubmitButton variant="brand" pendingLabel="Entrando…" className="mt-2 w-full py-3">
         Entrar
       </SubmitButton>
       <p className="text-center text-sm text-ink-soft">

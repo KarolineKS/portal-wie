@@ -47,7 +47,7 @@ export function RegisterForm() {
         minLength={8}
         errors={state.fieldErrors?.password}
       />
-      <SubmitButton pendingLabel="Criando conta…" className="mt-2 w-full py-2.5">
+      <SubmitButton variant="brand" pendingLabel="Criando conta…" className="mt-2 w-full py-3">
         Criar conta
       </SubmitButton>
       <p className="text-center text-sm text-ink-soft">
