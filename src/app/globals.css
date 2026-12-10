@@ -7,7 +7,9 @@
   --color-violet: #5b3fc4;
   --color-orchid: #b436c9;
   --color-gold: #d6a73a;
-  --color-mist: #f4f3fb;
+  --color-night: #0b0c2a;
+  --color-night-2: #15174d;
+  --color-mist: #f5f4fb;
   --color-line: #dddaf0;
   --color-danger: #c2334d;
   --color-success: #2f8a5b;
@@ -59,8 +61,18 @@
 
 /* Faixa com o gradiente do logo e a textura de pixels da íris. */
 @utility brand-band {
-  background-color: var(--color-violet);
-  background-image:
-    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.22) 1.5px, transparent 0) 0 0 / 14px 14px,
+  background:
+    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.2) 1.5px, transparent 0) 0 0 / 14px 14px,
     linear-gradient(120deg, var(--color-iris), var(--color-violet) 50%, var(--color-orchid));
+}
+
+/* Grade de pixels da íris do logo, usada como textura nos fundos escuros. */
+@utility pixel-grid {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgb(255 255 255 / 0.09) 1.2px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 70% 30%, black, transparent 70%);
 }
