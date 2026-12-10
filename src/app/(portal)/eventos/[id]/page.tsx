@@ -1,9 +1,21 @@
+import {
+  ArrowLeft,
+  CalendarPlus,
+  CheckCircle2,
+  Clock,
+  FileText,
+  MapPin,
+  PlayCircle,
+  Star,
+  Video,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonClass } from "@/components/ui/button";
-import { Badge, Card, EmptyState } from "@/components/ui/layout";
+import { Badge, Card, EmptyState, SectionTitle } from "@/components/ui/layout";
 import { CheckinForm } from "@/features/events/components/checkin-form";
+import { DateTile } from "@/features/events/components/date-tile";
 import { getEvent, hasAttended, listEventMaterials } from "@/features/events/queries";
 import { eventPhase, googleCalendarUrl, isCheckinOpen } from "@/features/events/rules";
 import { idSchema } from "@/features/events/schemas";
@@ -12,7 +24,7 @@ import { RecordingPlayer } from "@/features/materials/components/recording-playe
 import { requireUser } from "@/lib/dal";
 import { formatEventRange } from "@/lib/dates";
 
-export const metadata: Metadata = { title: "Evento" };
+export const metadata: Metadata = { title: "Aula" };
 
 export default async function EventPage({ params }: PageProps<"/eventos/[id]">) {
   const user = await requireUser();
@@ -33,86 +45,161 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
   const checkinAvailable = !!event.checkinCode && isCheckinOpen(event, now) && !attended;
 
   return (
-    <article className="grid gap-8 lg:grid-cols-[1fr_20rem]">
-      <div>
-        <Link href="/eventos" className="text-sm text-ink-soft hover:text-violet">
-          ← Agenda
-        </Link>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {phase === "live" && <Badge tone="orchid">Acontecendo agora</Badge>}
-          {phase === "past" && <Badge>Já aconteceu</Badge>}
-          {event.points > 0 && <Badge tone="gold">★ {event.points} pts pela presença</Badge>}
-          {attended && <Badge tone="success">Presença confirmada</Badge>}
-        </div>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          {event.title}
-        </h1>
-        <p className="mt-2 font-mono text-sm text-violet">
-          {formatEventRange(event.startsAt, event.endsAt)}
-        </p>
-        {event.location && <p className="mt-1 text-ink-soft">{event.location}</p>}
+    <article>
+      <Link
+        href="/eventos"
+        className="inline-flex items-center gap-1 text-sm text-ink-soft hover:text-violet"
+      >
+        <ArrowLeft className="size-4" aria-hidden /> Agenda
+      </Link>
 
-        {event.description && (
-          <div className="mt-6 max-w-prose leading-relaxed whitespace-pre-line text-ink">
-            {event.description}
-          </div>
-        )}
-
-        <section aria-labelledby="materiais" className="mt-10">
-          <h2 id="materiais" className="mb-4 font-display text-xl font-bold">
-            Materiais
-          </h2>
-          {recordings.length > 0 && (
-            <div className="mb-6 grid gap-4">
-              {recordings.map((r) => (
-                <RecordingPlayer key={r.id} title={r.title} url={r.url!} />
-              ))}
+      <header className="relative mt-4 overflow-hidden rounded-3xl bg-night p-6 text-white sm:p-8">
+        <div
+          aria-hidden
+          className="absolute -top-24 -right-20 size-80 rounded-full bg-violet/40 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="absolute -bottom-32 left-10 size-72 rounded-full bg-orchid/20 blur-3xl"
+        />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
+          <DateTile date={event.startsAt} tone="dark" className="w-20" />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap gap-2">
+              {phase === "live" && <Badge tone="orchid">● Acontecendo agora</Badge>}
+              {phase === "past" && (
+                <span className="text-xs font-semibold text-white/60">Já aconteceu</span>
+              )}
+              {attended && (
+                <Badge tone="success">
+                  <CheckCircle2 className="size-3" aria-hidden /> Presença confirmada
+                </Badge>
+              )}
             </div>
-          )}
-          {files.length > 0 && <MaterialList items={files} />}
-          {materials.length === 0 && (
-            <EmptyState title="Sem materiais ainda">
-              {phase === "past"
-                ? "A organização ainda não publicou os materiais desta aula."
-                : "Slides, gravação e documentos aparecem aqui depois do evento."}
-            </EmptyState>
-          )}
-        </section>
-      </div>
-
-      <aside className="flex flex-col gap-4">
-        {phase !== "past" && (
-          <Card className="flex flex-col gap-2">
-            {event.meetingUrl && (
+            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {event.title}
+            </h1>
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-white/75">
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="size-4" aria-hidden />{" "}
+                {formatEventRange(event.startsAt, event.endsAt)}
+              </span>
+              {event.location && (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="size-4" aria-hidden /> {event.location}
+                </span>
+              )}
+              {event.points > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-gold">
+                  <Star className="size-4 fill-current" aria-hidden /> {event.points} pts pela
+                  presença
+                </span>
+              )}
+            </p>
+          </div>
+          {phase !== "past" && (
+            <div className="flex flex-wrap gap-2 sm:flex-col">
+              {event.meetingUrl && (
+                <a
+                  href={event.meetingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClass("brand")}
+                >
+                  <Video className="size-4" aria-hidden /> Entrar na sala
+                </a>
+              )}
               <a
-                href={event.meetingUrl}
+                href={googleCalendarUrl(event)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonClass("primary")}
+                className={buttonClass("glass")}
               >
-                Entrar na sala online
+                <CalendarPlus className="size-4" aria-hidden /> Google Agenda
               </a>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_20rem]">
+        <div className="space-y-10">
+          {recordings.length > 0 && (
+            <section aria-labelledby="gravacao">
+              <SectionTitle id="gravacao">
+                {recordings.length > 1 ? "Gravações" : "Gravação"}
+              </SectionTitle>
+              <div className="grid gap-4">
+                {recordings.map((r) => (
+                  <RecordingPlayer key={r.id} title={r.title} url={r.url!} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section aria-labelledby="materiais">
+            <SectionTitle id="materiais">Materiais da aula</SectionTitle>
+            {files.length > 0 ? (
+              <MaterialList items={files} />
+            ) : (
+              <EmptyState
+                title={recordings.length ? "Sem arquivos nesta aula" : "Sem materiais ainda"}
+                icon={
+                  phase === "past" ? (
+                    <FileText className="size-6" />
+                  ) : (
+                    <PlayCircle className="size-6" />
+                  )
+                }
+              >
+                {phase === "past"
+                  ? "A organização ainda não publicou slides ou documentos desta aula."
+                  : "Slides, gravação e documentos aparecem aqui depois do evento."}
+              </EmptyState>
             )}
-            <a
-              href={googleCalendarUrl(event)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClass("secondary")}
+          </section>
+
+          {event.description && (
+            <section aria-labelledby="sobre">
+              <SectionTitle id="sobre">Sobre</SectionTitle>
+              <div className="max-w-prose leading-relaxed whitespace-pre-line">
+                {event.description}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <aside className="space-y-4">
+          {checkinAvailable && (
+            <Card className="border-violet/30 ring-4 ring-violet/10">
+              <h2 className="font-display text-lg font-bold">Marque sua presença</h2>
+              <p className="mt-1 mb-4 text-sm text-ink-soft">
+                Digite o código que a organização mostrar na aula
+                {event.points > 0 ? ` e ganhe ${event.points} pontos` : ""}.
+              </p>
+              <CheckinForm eventId={event.id} />
+            </Card>
+          )}
+          {attended && (
+            <Card>
+              <p className="flex items-center gap-2 font-semibold text-success">
+                <CheckCircle2 className="size-5" aria-hidden /> Você esteve nesta aula
+              </p>
+              {event.points > 0 && (
+                <p className="mt-1 text-sm text-ink-soft">+{event.points} pontos no seu extrato.</p>
+              )}
+            </Card>
+          )}
+          {user.role === "admin" && (
+            <Link
+              href={`/admin/eventos/${event.id}`}
+              className={buttonClass("secondary", "w-full")}
             >
-              Adicionar ao Google Agenda
-            </a>
-          </Card>
-        )}
-        {checkinAvailable && (
-          <Card>
-            <h2 className="mb-1 font-display text-lg font-bold">Check-in</h2>
-            <p className="mb-4 text-sm text-ink-soft">
-              Digite o código que a organização mostrar na aula para registrar presença.
-            </p>
-            <CheckinForm eventId={event.id} />
-          </Card>
-        )}
-      </aside>
+              Editar no admin
+            </Link>
+          )}
+        </aside>
+      </div>
     </article>
   );
 }
