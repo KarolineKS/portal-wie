@@ -22,8 +22,13 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   role: roleEnum("role").notNull().default("member"),
   course: text("course"),
-  linkedinUrl: text("linkedin_url"),
+  /** Frase curta abaixo do nome, ex.: "Estudante de Eng. Elétrica · IA e robótica". */
+  headline: text("headline"),
   bio: text("bio"),
+  linkedinUrl: text("linkedin_url"),
+  lattesUrl: text("lattes_url"),
+  githubUrl: text("github_url"),
+  websiteUrl: text("website_url"),
   createdAt: createdAt(),
 });
 
