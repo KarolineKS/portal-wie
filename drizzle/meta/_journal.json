@@ -57,6 +57,13 @@
       "when": 1796942064358,
       "tag": "0007_activities",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796942754440,
+      "tag": "0008_speakers",
+      "breakpoints": true
     }
   ]
 }
