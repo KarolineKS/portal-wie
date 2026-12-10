@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { materials } from "@/db/schema";
 import { type ActionState, formToObject, fromZodError } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/dal";
+import { requireEventManager } from "@/features/speakers/access";
 import { UploadError, deleteUpload, saveUpload } from "@/lib/storage";
 import { idSchema } from "@/features/events/schemas";
 import { materialSchema } from "./schemas";
@@ -16,8 +17,10 @@ export async function addMaterial(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  await requireAdmin();
   const targetEventId = eventId === null ? null : idSchema.parse(eventId);
+  // Documentos gerais: só admin. Material de um evento: admin ou palestrante dele.
+  if (targetEventId) await requireEventManager(targetEventId);
+  else await requireAdmin();
 
   const values = formToObject(formData);
   const parsed = materialSchema.safeParse(values);
@@ -64,10 +67,19 @@ export async function addMaterial(
 }
 
 export async function deleteMaterial(materialId: string) {
-  await requireAdmin();
+  const id = idSchema.parse(materialId);
+  const [material] = await getDb()
+    .select({ eventId: materials.eventId })
+    .from(materials)
+    .where(eq(materials.id, id))
+    .limit(1);
+  if (!material) return;
+  if (material.eventId) await requireEventManager(material.eventId);
+  else await requireAdmin();
+
   const [removed] = await getDb()
     .delete(materials)
-    .where(eq(materials.id, idSchema.parse(materialId)))
+    .where(eq(materials.id, id))
     .returning({ fileKey: materials.fileKey });
   if (removed?.fileKey) await deleteUpload(removed.fileKey);
   revalidatePath("/", "layout");

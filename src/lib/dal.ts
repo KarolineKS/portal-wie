@@ -10,7 +10,7 @@ export type CurrentUser = {
   id: string;
   name: string;
   email: string;
-  role: "member" | "admin";
+  role: "member" | "speaker" | "admin";
 };
 
 /**
@@ -37,5 +37,11 @@ export async function requireUser(): Promise<CurrentUser> {
 export async function requireAdmin(): Promise<CurrentUser> {
   const user = await requireUser();
   if (user.role !== "admin") redirect("/painel");
+  return user;
+}
+
+export async function requireSpeaker(): Promise<CurrentUser> {
+  const user = await requireUser();
+  if (user.role !== "speaker" && user.role !== "admin") redirect("/painel");
   return user;
 }

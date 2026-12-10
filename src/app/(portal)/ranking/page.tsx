@@ -39,7 +39,7 @@ export default async function RankingPage() {
 
       {me && (
         <div className="mb-8 flex items-center gap-4 rounded-2xl border border-violet/30 bg-violet/5 p-4">
-          <Avatar name={me.name} size="lg" />
+          <Avatar name={me.name} userId={me.id} photo={me.avatarKey} size="lg" />
           <div className="flex-1">
             <p className="text-sm text-ink-soft">Sua posição</p>
             <p className="font-display text-2xl font-extrabold">
@@ -75,6 +75,8 @@ export default async function RankingPage() {
                     )}
                     <Avatar
                       name={r.name}
+                      userId={r.id}
+                      photo={r.avatarKey}
                       size={r.position === 1 ? "xl" : "lg"}
                       className={cn(
                         "ring-4",
@@ -130,7 +132,7 @@ export default async function RankingPage() {
                 >
                   {row.total > 0 ? `${row.position}º` : "—"}
                 </span>
-                <Avatar name={row.name} size="md" />
+                <Avatar name={row.name} userId={row.id} photo={row.avatarKey} size="md" />
                 <Link
                   href={`/participantes/${row.id}`}
                   className="min-w-0 flex-1 hover:text-violet"

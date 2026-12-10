@@ -1,0 +1,30 @@
+import "server-only";
+import { and, eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { getDb } from "@/db";
+import { eventSpeakers } from "@/db/schema";
+import { type CurrentUser, requireUser } from "@/lib/dal";
+
+/** A usuária palestra neste evento? */
+export async function isSpeakerOf(userId: string, eventId: string) {
+  const [row] = await getDb()
+    .select({ userId: eventSpeakers.userId })
+    .from(eventSpeakers)
+    .where(and(eq(eventSpeakers.eventId, eventId), eq(eventSpeakers.userId, userId)))
+    .limit(1);
+  return !!row;
+}
+
+/** Admin, ou palestrante deste evento. */
+export async function canManageEvent(user: CurrentUser, eventId: string) {
+  return (
+    user.role === "admin" || (user.role === "speaker" && (await isSpeakerOf(user.id, eventId)))
+  );
+}
+
+/** Para Server Actions: exige poder gerenciar o evento. */
+export async function requireEventManager(eventId: string) {
+  const user = await requireUser();
+  if (!(await canManageEvent(user, eventId))) redirect("/painel");
+  return user;
+}

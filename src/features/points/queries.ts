@@ -30,7 +30,13 @@ export async function getPointHistory(userId: string, limit = 20) {
 /** Ranking das participantes (administradoras ficam de fora). */
 export async function getRanking(limit = 100) {
   return getDb()
-    .select({ id: users.id, name: users.name, course: users.course, total: pointsTotal })
+    .select({
+      id: users.id,
+      name: users.name,
+      course: users.course,
+      avatarKey: users.avatarKey,
+      total: pointsTotal,
+    })
     .from(users)
     .leftJoin(pointEntries, eq(pointEntries.userId, users.id))
     .where(eq(users.role, "member"))

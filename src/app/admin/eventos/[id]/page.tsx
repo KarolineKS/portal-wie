@@ -17,6 +17,8 @@ import { idSchema } from "@/features/events/schemas";
 import { addMaterial } from "@/features/materials/actions";
 import { MaterialForm } from "@/features/materials/components/material-form";
 import { MaterialList } from "@/features/materials/components/material-list";
+import { EventSpeakersForm } from "@/features/speakers/components/event-speakers-form";
+import { listSpeakerCandidates, listSpeakersForEvent } from "@/features/speakers/queries";
 import { requireAdmin } from "@/lib/dal";
 import { toLocalInputValue } from "@/lib/dates";
 import { env } from "@/lib/env";
@@ -30,9 +32,11 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
   const event = await getEvent(id.data);
   if (!event) notFound();
 
-  const [materials, members] = await Promise.all([
+  const [materials, members, candidates, speakers] = await Promise.all([
     listEventMaterials(event.id),
     listMembersWithAttendance(event.id),
+    listSpeakerCandidates(),
+    listSpeakersForEvent(event.id),
   ]);
   const present = members.filter((m) => m.attendedAt).length;
 
@@ -99,6 +103,17 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
         </div>
 
         <div className="flex flex-col gap-6">
+          <Card>
+            <h2 className="mb-1 font-display text-lg font-bold">Palestrantes</h2>
+            <p className="mb-3 text-sm text-ink-soft">
+              Elas publicam slides e gravação e respondem às perguntas desta aula.
+            </p>
+            <EventSpeakersForm
+              eventId={event.id}
+              candidates={candidates}
+              selected={speakers.map((s) => s.id)}
+            />
+          </Card>
           <Card>
             <h2 className="font-display text-lg font-bold">Check-in</h2>
             <p className="mt-3 font-mono text-4xl font-semibold tracking-[0.2em] text-ink">

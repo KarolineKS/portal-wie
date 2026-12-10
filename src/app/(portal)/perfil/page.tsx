@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Card, PageHeader } from "@/components/ui/layout";
 import { listAttendedEventIds } from "@/features/events/queries";
 import { getUserPoints } from "@/features/points/queries";
+import { AvatarForm } from "@/features/profile/components/avatar-form";
 import { ProfileCard } from "@/features/profile/components/profile-card";
 import { ProfileForm } from "@/features/profile/profile-form";
 import { getOwnProfile } from "@/features/profile/queries";
@@ -27,7 +28,12 @@ export default async function ProfilePage() {
       />
       <div className="grid items-start gap-6 xl:grid-cols-[22rem_1fr]">
         <div className="space-y-3 xl:sticky xl:top-6">
-          <ProfileCard profile={profile} points={points} attended={attended.size} />
+          <ProfileCard
+            profile={profile}
+            points={points}
+            attended={attended.size}
+            footer={<AvatarForm hasPhoto={!!profile.avatarKey} />}
+          />
           <Link
             href={`/participantes/${user.id}`}
             className="block text-center text-sm font-semibold text-violet hover:underline"

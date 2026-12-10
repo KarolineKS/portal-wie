@@ -16,6 +16,10 @@ import { buttonClass } from "@/components/ui/button";
 import { Badge, Card, EmptyState, SectionTitle } from "@/components/ui/layout";
 import { ActivityList } from "@/features/activities/components/activity-list";
 import { listActivitiesForUser } from "@/features/activities/queries";
+import { canManageEvent } from "@/features/speakers/access";
+import { QuestionsPanel } from "@/features/speakers/components/questions-panel";
+import { SpeakerCard } from "@/features/speakers/components/speaker-card";
+import { listQuestions, listSpeakersForEvent } from "@/features/speakers/queries";
 import { CheckinForm } from "@/features/events/components/checkin-form";
 import { DateTile } from "@/features/events/components/date-tile";
 import { getEvent, hasAttended, listEventMaterials } from "@/features/events/queries";
@@ -36,11 +40,14 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
   const event = await getEvent(id.data);
   if (!event) notFound();
 
-  const [materials, attended, tasks] = await Promise.all([
+  const [materials, attended, tasks, speakers, questions] = await Promise.all([
     listEventMaterials(event.id),
     hasAttended(user.id, event.id),
     listActivitiesForUser(user.id, event.id),
+    listSpeakersForEvent(event.id),
+    listQuestions(event.id),
   ]);
+  const manages = await canManageEvent(user, event.id);
   const recordings = materials.filter((m) => m.kind === "recording");
   const files = materials.filter((m) => m.kind !== "recording");
   const now = new Date();
@@ -169,6 +176,16 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
             </section>
           )}
 
+          <section aria-labelledby="perguntas">
+            <SectionTitle id="perguntas">Perguntas</SectionTitle>
+            <QuestionsPanel
+              eventId={event.id}
+              questions={questions}
+              viewerId={user.id}
+              canAnswer={manages}
+            />
+          </section>
+
           {event.description && (
             <section aria-labelledby="sobre">
               <SectionTitle id="sobre">Sobre</SectionTitle>
@@ -180,6 +197,16 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
         </div>
 
         <aside className="space-y-4">
+          {speakers.length > 0 && (
+            <section aria-labelledby="palestrantes" className="space-y-3">
+              <h2 id="palestrantes" className="text-sm font-semibold text-ink-soft">
+                {speakers.length > 1 ? "Palestrantes" : "Palestrante"}
+              </h2>
+              {speakers.map((s) => (
+                <SpeakerCard key={s.id} speaker={s} />
+              ))}
+            </section>
+          )}
           {checkinAvailable && (
             <Card className="border-violet/30 ring-4 ring-violet/10">
               <h2 className="font-display text-lg font-bold">Marque sua presença</h2>

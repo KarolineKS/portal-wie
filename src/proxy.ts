@@ -20,6 +20,7 @@ export const config = {
     "/painel/:path*",
     "/perfil/:path*",
     "/participantes/:path*",
+    "/palestrante/:path*",
     "/eventos/:path*",
     "/calendario/:path*",
     "/materiais/:path*",

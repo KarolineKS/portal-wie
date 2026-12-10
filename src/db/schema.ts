@@ -15,7 +15,7 @@ import {
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
-export const roleEnum = pgEnum("role", ["member", "admin"]);
+export const roleEnum = pgEnum("role", ["member", "speaker", "admin"]);
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -31,6 +31,8 @@ export const users = pgTable("users", {
   lattesUrl: text("lattes_url"),
   githubUrl: text("github_url"),
   websiteUrl: text("website_url"),
+  /** Foto de perfil no armazenamento de arquivos. */
+  avatarKey: text("avatar_key"),
   createdAt: createdAt(),
 });
 
@@ -240,6 +242,43 @@ export const submissions = pgTable(
     uniqueIndex("submissions_activity_user_uq").on(t.activityId, t.userId),
     index("submissions_status_idx").on(t.status),
   ],
+);
+
+/** Quem palestra em cada evento. */
+export const eventSpeakers = pgTable(
+  "event_speakers",
+  {
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.eventId, t.userId] }),
+    index("event_speakers_user_idx").on(t.userId),
+  ],
+);
+
+/** Perguntas das participantes para a palestra, respondidas pela palestrante ou pela organização. */
+export const questions = pgTable(
+  "questions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    content: text("content").notNull(),
+    answer: text("answer"),
+    answeredById: uuid("answered_by_id").references(() => users.id, { onDelete: "set null" }),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("questions_event_idx").on(t.eventId)],
 );
 
 export type User = typeof users.$inferSelect;

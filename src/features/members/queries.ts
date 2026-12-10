@@ -12,6 +12,7 @@ export async function listMembersForAdmin() {
       email: users.email,
       course: users.course,
       role: users.role,
+      avatarKey: users.avatarKey,
       createdAt: users.createdAt,
       total: pointsTotal,
     })
