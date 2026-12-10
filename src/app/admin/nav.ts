@@ -1,3 +1,8 @@
 import type { NavItem } from "@/components/nav-links";
 
-export const adminNav: NavItem[] = [{ href: "/admin", label: "Visão geral" }];
+export const adminNav: NavItem[] = [
+  { href: "/admin", label: "Visão geral" },
+  { href: "/admin/eventos", label: "Eventos" },
+  { href: "/admin/materiais", label: "Documentos gerais" },
+  { href: "/admin/membros", label: "Participantes" },
+];
