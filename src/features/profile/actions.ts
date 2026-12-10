@@ -14,10 +14,19 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
   const parsed = profileSchema.safeParse(values);
   if (!parsed.success) return fromZodError(parsed.error, values);
 
-  const { name, course, linkedinUrl, bio } = parsed.data;
+  const d = parsed.data;
   await getDb()
     .update(users)
-    .set({ name, course: course ?? null, linkedinUrl: linkedinUrl ?? null, bio: bio ?? null })
+    .set({
+      name: d.name,
+      course: d.course ?? null,
+      headline: d.headline ?? null,
+      bio: d.bio ?? null,
+      linkedinUrl: d.linkedinUrl ?? null,
+      lattesUrl: d.lattesUrl ?? null,
+      githubUrl: d.githubUrl ?? null,
+      websiteUrl: d.websiteUrl ?? null,
+    })
     .where(eq(users.id, user.id));
 
   revalidatePath("/", "layout");
