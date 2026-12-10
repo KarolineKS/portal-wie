@@ -1,0 +1,40 @@
+# Dívida técnica e próximos passos
+
+Lacunas conhecidas, em ordem de prioridade. Ao resolver uma, apague a linha e registre no `CHANGELOG.md`.
+
+Prioridade: **P1** antes de abrir para todas as participantes; **P2** nas próximas versões; **P3** quando houver tempo.
+
+## Segurança e contas
+
+| Prio | Item                                        | Por quê                                                                            | Caminho sugerido                                                                        |
+| ---- | ------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| P1   | Limite de tentativas no login e no cadastro | Hoje dá para testar senhas sem limite                                              | Contar tentativas por IP e e-mail no Postgres ou num Redis; bloquear por alguns minutos |
+| P1   | Controle de quem pode criar conta           | Qualquer pessoa com o link entra e vê materiais e dados das participantes          | Código de convite por turma, ou lista de e-mails aprovados pela admin                   |
+| P1   | Recuperação e troca de senha                | Hoje depende de alguém editar o banco                                              | Token de uso único com validade curta, enviado por e-mail (Resend, SES)                 |
+| P2   | Sessões no banco                            | Não dá para derrubar a sessão de um dispositivo roubado nem de uma conta bloqueada | Tabela `sessions`; o cookie guarda o id; logout e bloqueio apagam a linha               |
+| P2   | Bloquear e excluir conta pelo painel        | Hoje só pelo banco                                                                 | Coluna `disabled_at`; a DAL recusa contas bloqueadas                                    |
+| P2   | Content-Security-Policy                     | Camada extra contra XSS                                                            | CSP com nonce no `proxy.ts` (guia `content-security-policy` do Next)                    |
+| P3   | Log de auditoria das ações de admin         | Saber quem lançou ponto, sorteou ou apagou                                         | Tabela `audit_log` gravada nas `admin-actions`                                          |
+
+## Qualidade
+
+| Prio | Item                                          | Por quê                                                   | Caminho sugerido                                                                                          |
+| ---- | --------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| P1   | Testes de integração do check-in e do sorteio | São os fluxos com prêmio e não têm teste contra o banco   | Veja [testing.md](testing.md#próximos-passos)                                                             |
+| P2   | Testes ponta a ponta                          | Nenhum fluxo é testado no navegador automaticamente       | Playwright no CI com Postgres de serviço                                                                  |
+| P2   | Páginas de erro                               | Erros caem na página padrão do Next, em inglês            | `error.tsx`, `not-found.tsx` e `global-error.tsx` em português                                            |
+| P2   | Navegação instantânea nas páginas logadas     | O modo dev avisa que a sessão é lida fora de `<Suspense>` | Ler a usuária num componente dentro de `<Suspense>` (guia `authentication-with-cache-components` do Next) |
+| P3   | Paginação                                     | Feed, ranking e materiais carregam até um limite fixo     | Paginação por cursor (`created_at`, `id`)                                                                 |
+
+## Operação
+
+| Prio | Item                               | Por quê                                       | Caminho sugerido                                                   |
+| ---- | ---------------------------------- | --------------------------------------------- | ------------------------------------------------------------------ |
+| P1   | Arquivos fora do disco do servidor | O disco não persiste em hospedagem serverless | Reescrever `lib/storage.ts` para Supabase Storage (bucket privado) |
+| P2   | Monitoramento de erros             | Hoje um erro em produção só aparece no log    | Sentry, ou `instrumentation.ts` com `onRequestError`               |
+| P2   | Backup automático testado          | Veja [operations.md](operations.md#backup)    | Job agendado de `pg_dump` e restauração semestral                  |
+| P3   | Deploy de preview por PR           | Revisar mudanças antes do merge               | Preview da hospedagem + branch do Supabase                         |
+
+## Produto
+
+Ideias que surgiram e não entraram na 0.1.0: notificação por e-mail antes do evento, exportar presenças em CSV, reações nos posts, inscrição com limite de vagas por evento.
