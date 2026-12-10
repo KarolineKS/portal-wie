@@ -1,8 +1,9 @@
+import { CalendarDays, CalendarRange } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
-import { EmptyState, PageHeader } from "@/components/ui/layout";
-import { EventTimeline } from "@/features/events/components/event-timeline";
+import { EmptyState, PageHeader, SectionTitle } from "@/components/ui/layout";
+import { EventList } from "@/features/events/components/event-card";
 import {
   listAttendedEventIds,
   listPastEvents,
@@ -28,33 +29,32 @@ export default async function EventsPage() {
       <PageHeader
         eyebrow="Agenda"
         title="Eventos do WIE"
-        description="Aulas, oficinas e encontros. Depois que o evento acontece, os materiais ficam na página dele."
+        description="Aulas, oficinas e encontros. Depois que o evento acontece, os slides e a gravação ficam na página dele."
         actions={
           <Link href="/calendario" className={buttonClass("secondary")}>
-            Ver calendário
+            <CalendarRange className="size-4" aria-hidden /> Ver calendário
           </Link>
         }
       />
       <section aria-labelledby="proximos" className="mb-12">
-        <h2 id="proximos" className="mb-4 font-display text-xl font-bold">
-          Próximos
-        </h2>
+        <SectionTitle id="proximos">Próximos</SectionTitle>
         {upcoming.length ? (
-          <EventTimeline items={mark(upcoming)} now={now} />
+          <EventList items={mark(upcoming)} now={now} />
         ) : (
-          <EmptyState title="Nenhum evento marcado por enquanto">
+          <EmptyState
+            title="Nenhum evento marcado por enquanto"
+            icon={<CalendarDays className="size-6" />}
+          >
             Assim que a organização publicar um evento, ele aparece aqui.
           </EmptyState>
         )}
       </section>
       <section aria-labelledby="anteriores">
-        <h2 id="anteriores" className="mb-4 font-display text-xl font-bold">
-          Já aconteceram
-        </h2>
+        <SectionTitle id="anteriores">Já aconteceram</SectionTitle>
         {past.length ? (
-          <EventTimeline items={mark(past)} now={now} />
+          <EventList items={mark(past)} now={now} />
         ) : (
-          <EmptyState title="Ainda não teve nenhum evento" />
+          <p className="text-sm text-ink-soft">Ainda não teve nenhum evento.</p>
         )}
       </section>
     </>
