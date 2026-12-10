@@ -71,7 +71,12 @@ export default async function SpeakerTalkPage({ params }: PageProps<"/palestrant
           <SectionTitle id="materiais">Slides e gravação</SectionTitle>
           <Card className="space-y-5">
             {materials.length > 0 && <MaterialList items={materials} canDelete />}
-            <MaterialForm action={addMaterial.bind(null, event.id)} maxMb={env().UPLOAD_MAX_MB} />
+            <MaterialForm
+              action={addMaterial.bind(null, event.id)}
+              eventId={event.id}
+              maxMb={env().UPLOAD_MAX_MB}
+              videoMaxMb={env().UPLOAD_VIDEO_MAX_MB}
+            />
           </Card>
         </section>
       </div>
