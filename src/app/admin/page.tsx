@@ -38,9 +38,9 @@ export default async function AdminHomePage() {
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((s) => (
           <Link key={s.label} href={s.href}>
-            <Card className="hover:border-iris/50 transition">
+            <Card className="transition hover:border-iris/50">
               <p className="font-display text-4xl font-extrabold">{s.value}</p>
-              <p className="text-ink-soft mt-1 text-sm">{s.label}</p>
+              <p className="mt-1 text-sm text-ink-soft">{s.label}</p>
             </Card>
           </Link>
         ))}

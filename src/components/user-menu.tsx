@@ -6,7 +6,7 @@ export async function UserMenu() {
   const user = await getCurrentUser();
   if (!user) {
     return (
-      <Link href="/entrar" className="text-violet text-sm font-semibold">
+      <Link href="/entrar" className="text-sm font-semibold text-violet">
         Entrar
       </Link>
     );
@@ -16,12 +16,12 @@ export async function UserMenu() {
       {user.role === "admin" && (
         <Link
           href="/admin"
-          className="border-orchid/30 text-orchid hover:bg-orchid rounded-full border px-3 py-1 font-semibold hover:text-white"
+          className="rounded-full border border-orchid/30 px-3 py-1 font-semibold text-orchid hover:bg-orchid hover:text-white"
         >
           Admin
         </Link>
       )}
-      <Link href="/perfil" className="text-ink hover:text-violet font-medium">
+      <Link href="/perfil" className="font-medium text-ink hover:text-violet">
         {user.name.split(" ")[0]}
       </Link>
       <form action={logout}>
@@ -34,5 +34,5 @@ export async function UserMenu() {
 }
 
 export function UserMenuFallback() {
-  return <div className="bg-line/70 h-5 w-28 animate-pulse rounded" aria-hidden />;
+  return <div className="h-5 w-28 animate-pulse rounded bg-line/70" aria-hidden />;
 }

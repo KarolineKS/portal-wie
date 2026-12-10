@@ -43,7 +43,7 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
         actions={
           <Link
             href={`/eventos/${event.id}`}
-            className="text-violet text-sm font-semibold hover:underline"
+            className="text-sm font-semibold text-violet hover:underline"
           >
             Ver como participante →
           </Link>
@@ -52,7 +52,7 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
           <Card>
-            <h2 className="font-display mb-4 text-lg font-bold">Dados do evento</h2>
+            <h2 className="mb-4 font-display text-lg font-bold">Dados do evento</h2>
             <EventForm
               action={updateEvent.bind(null, event.id)}
               submitLabel="Salvar alterações"
@@ -69,8 +69,8 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
             />
           </Card>
           <Card>
-            <h2 className="font-display mb-1 text-lg font-bold">Materiais</h2>
-            <p className="text-ink-soft mb-4 text-sm">
+            <h2 className="mb-1 font-display text-lg font-bold">Materiais</h2>
+            <p className="mb-4 text-sm text-ink-soft">
               Aparecem na página do evento para todas as participantes logadas.
             </p>
             {materials.length > 0 && (
@@ -85,10 +85,10 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
         <div className="flex flex-col gap-6">
           <Card>
             <h2 className="font-display text-lg font-bold">Check-in</h2>
-            <p className="text-ink mt-3 font-mono text-4xl font-semibold tracking-[0.2em]">
+            <p className="mt-3 font-mono text-4xl font-semibold tracking-[0.2em] text-ink">
               {event.checkinCode ?? "—"}
             </p>
-            <p className="text-ink-soft mt-2 text-sm">
+            <p className="mt-2 text-sm text-ink-soft">
               Mostre este código na aula. O check-in abre 30 min antes do início e fecha 24 h depois
               do fim.
             </p>
@@ -101,14 +101,14 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
           <Card>
             <div className="mb-3 flex items-baseline justify-between">
               <h2 className="font-display text-lg font-bold">Presenças</h2>
-              <span className="text-ink-soft font-mono text-sm">
+              <span className="font-mono text-sm text-ink-soft">
                 {present}/{members.length}
               </span>
             </div>
             {members.length === 0 ? (
               <EmptyState title="Nenhuma participante cadastrada" />
             ) : (
-              <ul className="divide-line -mx-2 max-h-[28rem] divide-y overflow-y-auto">
+              <ul className="-mx-2 max-h-[28rem] divide-y divide-line overflow-y-auto">
                 {members.map((m) => (
                   <li key={m.id} className="flex items-center gap-2 px-2 py-2">
                     <span className="min-w-0 flex-1">
@@ -135,9 +135,9 @@ export default async function AdminEventPage({ params }: PageProps<"/admin/event
               </ul>
             )}
           </Card>
-          <Card className="border-danger/30">
-            <h2 className="font-display text-danger text-lg font-bold">Excluir evento</h2>
-            <p className="text-ink-soft mt-1 mb-4 text-sm">
+          <Card tone="danger">
+            <h2 className="font-display text-lg font-bold text-danger">Excluir evento</h2>
+            <p className="mt-1 mb-4 text-sm text-ink-soft">
               Remove o evento, os materiais e os pontos de presença dele.
             </p>
             <form action={deleteEvent.bind(null, event.id)}>

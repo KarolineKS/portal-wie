@@ -22,10 +22,10 @@
     color-scheme: light;
   }
   body {
-    @apply bg-mist text-ink font-sans antialiased;
+    @apply bg-mist font-sans text-ink antialiased;
   }
   :focus-visible {
-    @apply outline-iris outline-2 outline-offset-2;
+    @apply outline-2 outline-offset-2 outline-iris;
   }
   ::selection {
     @apply bg-orchid/20;

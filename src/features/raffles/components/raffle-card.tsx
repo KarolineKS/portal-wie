@@ -9,7 +9,7 @@ export function RaffleCriteria({ raffle }: { raffle: RaffleWithWinners }) {
   if (raffle.minPoints > 0) parts.push(`ter ${raffle.minPoints}+ pontos`);
   if (raffle.eventId && raffle.eventTitle) parts.push(`ter presença em "${raffle.eventTitle}"`);
   return (
-    <p className="text-ink-soft text-sm">
+    <p className="text-sm text-ink-soft">
       {parts.length
         ? `Para participar: ${parts.join(" e ")}.`
         : "Todas as participantes concorrem."}{" "}
@@ -35,11 +35,11 @@ export function RaffleCard({
       <div className="flex flex-wrap items-center gap-2">
         {drawn ? <Badge tone="gold">★ Sorteado</Badge> : <Badge tone="iris">Em breve</Badge>}
         {drawn && (
-          <span className="text-ink-soft font-mono text-xs">{formatDateTime(raffle.drawnAt!)}</span>
+          <span className="font-mono text-xs text-ink-soft">{formatDateTime(raffle.drawnAt!)}</span>
         )}
       </div>
-      <h2 className="font-display mt-2 text-xl font-bold">{raffle.title}</h2>
-      <p className="text-violet mt-1 font-medium">Prêmio: {raffle.prize}</p>
+      <h2 className="mt-2 font-display text-xl font-bold">{raffle.title}</h2>
+      <p className="mt-1 font-medium text-violet">Prêmio: {raffle.prize}</p>
       {raffle.description && (
         <p className="mt-2 text-sm whitespace-pre-line">{raffle.description}</p>
       )}
@@ -49,7 +49,7 @@ export function RaffleCard({
       {raffle.eventId && raffle.eventTitle && (
         <Link
           href={`/eventos/${raffle.eventId}`}
-          className="text-iris mt-1 inline-block text-xs hover:underline"
+          className="mt-1 inline-block text-xs text-iris hover:underline"
         >
           Ver evento
         </Link>
@@ -69,12 +69,12 @@ export function RaffleCard({
                 {w.name}
                 {w.userId === viewerId && " — é você! 🎉"}
               </span>
-              {w.course && <span className="text-ink-soft truncate text-xs">{w.course}</span>}
+              {w.course && <span className="truncate text-xs text-ink-soft">{w.course}</span>}
             </li>
           ))}
         </ol>
       )}
-      {footer && <div className="border-line mt-4 border-t pt-4">{footer}</div>}
+      {footer && <div className="mt-4 border-t border-line pt-4">{footer}</div>}
     </article>
   );
 }

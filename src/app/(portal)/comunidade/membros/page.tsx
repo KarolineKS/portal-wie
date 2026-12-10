@@ -18,7 +18,7 @@ export default async function DirectoryPage() {
         description={
           <>
             Quem colocou o LinkedIn no perfil aparece aqui. Para entrar na lista, preencha o seu em{" "}
-            <Link href="/perfil" className="text-violet font-semibold">
+            <Link href="/perfil" className="font-semibold text-violet">
               Meu perfil
             </Link>
             .
@@ -30,15 +30,15 @@ export default async function DirectoryPage() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((m) => (
-            <li key={m.id} className="border-line flex flex-col rounded-2xl border bg-white p-5">
+            <li key={m.id} className="flex flex-col rounded-2xl border border-line bg-white p-5">
               <p className="font-display text-lg font-bold">{m.name}</p>
-              {m.course && <p className="text-ink-soft text-sm">{m.course}</p>}
+              {m.course && <p className="text-sm text-ink-soft">{m.course}</p>}
               {m.bio && <p className="mt-3 line-clamp-4 text-sm">{m.bio}</p>}
               <a
                 href={m.linkedinUrl!}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="text-iris mt-auto pt-4 text-sm font-semibold hover:underline"
+                className="mt-auto pt-4 text-sm font-semibold text-iris hover:underline"
               >
                 Conectar no LinkedIn →
               </a>

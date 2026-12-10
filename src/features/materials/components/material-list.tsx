@@ -11,12 +11,12 @@ export function materialHref(m: Pick<Material, "id" | "kind" | "url">) {
 
 export function MaterialList({ items, canDelete = false }: { items: Item[]; canDelete?: boolean }) {
   return (
-    <ul className="divide-line border-line divide-y overflow-hidden rounded-2xl border bg-white">
+    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
       {items.map((m) => (
         <li key={m.id} className="flex items-center gap-3 px-4 py-3">
           <span
             aria-hidden
-            className="bg-mist text-violet grid size-9 shrink-0 place-items-center rounded-lg font-mono text-[10px] font-semibold uppercase"
+            className="grid size-9 shrink-0 place-items-center rounded-lg bg-mist font-mono text-[10px] font-semibold text-violet uppercase"
           >
             {m.kind === "link" ? "link" : (m.fileName?.split(".").pop() ?? "arq")}
           </span>
@@ -24,10 +24,10 @@ export function MaterialList({ items, canDelete = false }: { items: Item[]; canD
             href={materialHref(m)}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-violet min-w-0 flex-1"
+            className="min-w-0 flex-1 hover:text-violet"
           >
             <span className="block truncate font-medium">{m.title}</span>
-            <span className="text-ink-soft block truncate text-xs">
+            <span className="block truncate text-xs text-ink-soft">
               {m.kind === "link"
                 ? new URL(m.url!).hostname
                 : `${m.fileName} · ${formatBytes(m.sizeBytes)}`}

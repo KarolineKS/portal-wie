@@ -7,10 +7,10 @@ import { adminNav } from "./nav";
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      <aside className="border-line border-b bg-white px-4 py-4 lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0 lg:px-5 lg:py-6">
+      <aside className="border-b border-line bg-white px-4 py-4 lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0 lg:px-5 lg:py-6">
         <div className="flex items-center justify-between lg:block">
           <Logo href="/admin" />
-          <p className="text-orchid font-mono text-[10px] tracking-[0.2em] uppercase lg:mt-2">
+          <p className="font-mono text-[10px] tracking-[0.2em] text-orchid uppercase lg:mt-2">
             Administração
           </p>
         </div>
@@ -19,7 +19,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
         </nav>
         <Link
           href="/painel"
-          className="text-ink-soft hover:text-violet mt-6 hidden text-sm lg:block"
+          className="mt-6 hidden text-sm text-ink-soft hover:text-violet lg:block"
         >
           ← Voltar ao portal
         </Link>

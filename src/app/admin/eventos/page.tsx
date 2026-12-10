@@ -30,9 +30,9 @@ export default async function AdminEventsPage() {
           Crie o primeiro evento para ele aparecer na agenda das participantes.
         </EmptyState>
       ) : (
-        <div className="border-line overflow-x-auto rounded-2xl border bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-white">
           <table className="w-full text-left text-sm">
-            <thead className="bg-mist text-ink-soft font-mono text-xs uppercase">
+            <thead className="bg-mist font-mono text-xs text-ink-soft uppercase">
               <tr>
                 <th className="px-4 py-3 font-medium">Quando</th>
                 <th className="px-4 py-3 font-medium">Evento</th>
@@ -40,14 +40,14 @@ export default async function AdminEventsPage() {
                 <th className="px-4 py-3 text-right font-medium">Presenças</th>
               </tr>
             </thead>
-            <tbody className="divide-line divide-y">
+            <tbody className="divide-y divide-line">
               {events.map((e) => (
                 <tr key={e.id} className="hover:bg-mist/50">
                   <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">
                     {formatDateTime(e.startsAt)}
                   </td>
                   <td className="px-4 py-3">
-                    <Link href={`/admin/eventos/${e.id}`} className="hover:text-violet font-medium">
+                    <Link href={`/admin/eventos/${e.id}`} className="font-medium hover:text-violet">
                       {e.title}
                     </Link>
                     {eventPhase(e, now) === "live" && (

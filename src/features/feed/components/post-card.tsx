@@ -21,11 +21,11 @@ export function PostCard({ post, viewer }: { post: FeedPost; viewer: CurrentUser
   const canDelete = (authorId: string) => viewer.role === "admin" || viewer.id === authorId;
 
   return (
-    <article className="border-line rounded-2xl border bg-white p-5">
+    <article className="rounded-2xl border border-line bg-white p-5">
       <header className="flex items-start gap-3">
         <span
           aria-hidden
-          className="from-iris to-orchid font-display grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br text-sm font-bold text-white"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-iris to-orchid font-display text-sm font-bold text-white"
         >
           {initials(post.authorName)}
         </span>
@@ -37,13 +37,13 @@ export function PostCard({ post, viewer }: { post: FeedPost; viewer: CurrentUser
                 href={post.authorLinkedin}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="text-iris ml-2 text-xs font-semibold hover:underline"
+                className="ml-2 text-xs font-semibold text-iris hover:underline"
               >
                 LinkedIn
               </a>
             )}
           </p>
-          <p className="text-ink-soft text-xs">
+          <p className="text-xs text-ink-soft">
             {post.authorCourse && `${post.authorCourse} · `}
             {formatDateTime(post.createdAt)}
           </p>
@@ -57,18 +57,18 @@ export function PostCard({ post, viewer }: { post: FeedPost; viewer: CurrentUser
           href={post.linkUrl}
           target="_blank"
           rel="noopener noreferrer nofollow ugc"
-          className="border-line bg-mist text-iris hover:border-iris mt-3 block truncate rounded-xl border px-3 py-2 text-sm"
+          className="mt-3 block truncate rounded-xl border border-line bg-mist px-3 py-2 text-sm text-iris hover:border-iris"
         >
           {post.linkUrl}
         </a>
       )}
 
-      <footer className="border-line mt-4 border-t pt-4">
+      <footer className="mt-4 border-t border-line pt-4">
         {post.comments.length > 0 && (
           <ul className="mb-3 space-y-2">
             {post.comments.map((c) => (
               <li key={c.id} className="group flex items-start gap-2 text-sm">
-                <p className="bg-mist min-w-0 flex-1 rounded-xl px-3 py-2">
+                <p className="min-w-0 flex-1 rounded-xl bg-mist px-3 py-2">
                   <span className="font-semibold">{c.authorName}</span>{" "}
                   <span className="whitespace-pre-line">{c.content}</span>
                 </p>

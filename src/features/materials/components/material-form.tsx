@@ -29,7 +29,7 @@ export function MaterialForm({ action, maxMb }: Props) {
         {(["file", "link"] as const).map((k) => (
           <label
             key={k}
-            className="border-line has-checked:border-iris has-checked:bg-iris/10 flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm"
+            className="flex cursor-pointer items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm has-checked:border-iris has-checked:bg-iris/10"
           >
             <input
               type="radio"
@@ -46,6 +46,7 @@ export function MaterialForm({ action, maxMb }: Props) {
       <Field
         label="Título"
         name="title"
+        id="material-title"
         required
         placeholder="Ex.: Slides da aula"
         errors={e.title}
@@ -54,20 +55,29 @@ export function MaterialForm({ action, maxMb }: Props) {
         <Field
           label="Arquivo"
           name="file"
+          id="material-file"
           hint={`Até ${maxMb} MB. Aceita ${ALLOWED_EXTENSIONS.join(", ")}.`}
           errors={e.file}
         >
           <input
-            id="file"
+            id="material-file"
             name="file"
             type="file"
             required
             accept={ALLOWED_EXTENSIONS.map((x) => `.${x}`).join(",")}
-            className={`${inputClass} file:bg-mist file:mr-3 file:rounded-full file:border-0 file:px-3 file:py-1 file:text-sm`}
+            className={`${inputClass} file:mr-3 file:rounded-full file:border-0 file:bg-mist file:px-3 file:py-1 file:text-sm`}
           />
         </Field>
       ) : (
-        <Field label="Link" name="url" type="url" required placeholder="https://…" errors={e.url} />
+        <Field
+          label="Link"
+          name="url"
+          id="material-url"
+          type="url"
+          required
+          placeholder="https://…"
+          errors={e.url}
+        />
       )}
       <SubmitButton pendingLabel="Enviando…" className="self-start">
         Adicionar material

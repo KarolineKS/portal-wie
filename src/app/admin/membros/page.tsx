@@ -23,20 +23,20 @@ export default async function AdminMembersPage() {
       {members.length === 0 ? (
         <EmptyState title="Ninguém cadastrado ainda" />
       ) : (
-        <ul className="divide-line border-line divide-y overflow-hidden rounded-2xl border bg-white">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
           {members.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4">
               <div className="min-w-48 flex-1">
                 <p className="font-medium">
                   {m.name} {m.role === "admin" && <Badge tone="orchid">admin</Badge>}
                 </p>
-                <p className="text-ink-soft text-xs">
+                <p className="text-xs text-ink-soft">
                   {m.email}
                   {m.course && ` · ${m.course}`} · desde {formatDate(m.createdAt)}
                 </p>
               </div>
               <p className="w-20 font-mono font-semibold">
-                {m.total} <span className="text-ink-soft text-xs">pts</span>
+                {m.total} <span className="text-xs text-ink-soft">pts</span>
               </p>
               <AdjustPointsForm userId={m.id} />
               {m.id !== admin.id && (

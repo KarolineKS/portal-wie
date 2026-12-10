@@ -35,9 +35,9 @@ export function LoginForm() {
       <SubmitButton pendingLabel="Entrando…" className="mt-2 w-full py-2.5">
         Entrar
       </SubmitButton>
-      <p className="text-ink-soft text-center text-sm">
+      <p className="text-center text-sm text-ink-soft">
         Ainda não tem conta?{" "}
-        <Link href="/cadastro" className="text-violet font-semibold hover:underline">
+        <Link href="/cadastro" className="font-semibold text-violet hover:underline">
           Criar conta
         </Link>
       </p>

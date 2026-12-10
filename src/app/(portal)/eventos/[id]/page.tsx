@@ -32,7 +32,7 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
   return (
     <article className="grid gap-8 lg:grid-cols-[1fr_20rem]">
       <div>
-        <Link href="/eventos" className="text-ink-soft hover:text-violet text-sm">
+        <Link href="/eventos" className="text-sm text-ink-soft hover:text-violet">
           ← Agenda
         </Link>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -41,22 +41,22 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
           {event.points > 0 && <Badge tone="gold">★ {event.points} pts pela presença</Badge>}
           {attended && <Badge tone="success">Presença confirmada</Badge>}
         </div>
-        <h1 className="font-display mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
           {event.title}
         </h1>
-        <p className="text-violet mt-2 font-mono text-sm">
+        <p className="mt-2 font-mono text-sm text-violet">
           {formatEventRange(event.startsAt, event.endsAt)}
         </p>
-        {event.location && <p className="text-ink-soft mt-1">{event.location}</p>}
+        {event.location && <p className="mt-1 text-ink-soft">{event.location}</p>}
 
         {event.description && (
-          <div className="text-ink mt-6 max-w-prose leading-relaxed whitespace-pre-line">
+          <div className="mt-6 max-w-prose leading-relaxed whitespace-pre-line text-ink">
             {event.description}
           </div>
         )}
 
         <section aria-labelledby="materiais" className="mt-10">
-          <h2 id="materiais" className="font-display mb-4 text-xl font-bold">
+          <h2 id="materiais" className="mb-4 font-display text-xl font-bold">
             Materiais
           </h2>
           {materials.length ? (
@@ -96,8 +96,8 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
         )}
         {checkinAvailable && (
           <Card>
-            <h2 className="font-display mb-1 text-lg font-bold">Check-in</h2>
-            <p className="text-ink-soft mb-4 text-sm">
+            <h2 className="mb-1 font-display text-lg font-bold">Check-in</h2>
+            <p className="mb-4 text-sm text-ink-soft">
               Digite o código que a organização mostrar na aula para registrar presença.
             </p>
             <CheckinForm eventId={event.id} />

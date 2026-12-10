@@ -3,13 +3,13 @@ import { Logo } from "@/components/logo";
 export function AuthShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <main className="grid flex-1 lg:grid-cols-[1.1fr_1fr]">
-      <section className="bg-ink relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <Logo />
         <div className="relative z-10 max-w-md">
-          <p className="text-gold font-mono text-xs tracking-[0.25em] uppercase">
+          <p className="font-mono text-xs tracking-[0.25em] text-gold uppercase">
             IEEE Women in Engineering
           </p>
-          <p className="font-display mt-4 text-4xl leading-tight font-bold">
+          <p className="mt-4 font-display text-4xl leading-tight font-bold">
             Cada aula, cada material e cada conquista num só lugar.
           </p>
         </div>
@@ -20,7 +20,7 @@ export function AuthShell({ title, children }: { title: string; children: React.
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
-          <h1 className="font-display mb-6 text-3xl font-bold">{title}</h1>
+          <h1 className="mb-6 font-display text-3xl font-bold">{title}</h1>
           {children}
         </div>
       </section>

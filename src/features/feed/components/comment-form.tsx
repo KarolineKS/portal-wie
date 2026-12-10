@@ -25,13 +25,13 @@ export function CommentForm({ postId }: { postId: string }) {
         required
         maxLength={1000}
         placeholder="Comentar…"
-        className={`${inputClass} py-1.5`}
+        className={inputClass}
       />
       <SubmitButton variant="secondary" pendingLabel="…">
         Enviar
       </SubmitButton>
       {state.fieldErrors?.content && (
-        <p className="text-danger text-xs">{state.fieldErrors.content[0]}</p>
+        <p className="text-xs text-danger">{state.fieldErrors.content[0]}</p>
       )}
     </form>
   );

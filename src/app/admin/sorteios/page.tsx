@@ -40,7 +40,7 @@ export default async function AdminRafflesPage() {
       />
       <div className="grid gap-6 xl:grid-cols-[24rem_1fr]">
         <Card className="self-start">
-          <h2 className="font-display mb-4 text-lg font-bold">Novo sorteio</h2>
+          <h2 className="mb-4 font-display text-lg font-bold">Novo sorteio</h2>
           <RaffleForm events={eventOptions} />
         </Card>
         <div className="space-y-4">

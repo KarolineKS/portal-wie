@@ -31,14 +31,14 @@ export function PostComposer({ hasLinkedin }: { hasLinkedin: boolean }) {
         placeholder="Compartilhe um insight, uma vaga, um evento ou chame a galera para trocar LinkedIn…"
         className={inputClass}
       />
-      {e.content && <p className="text-danger text-xs">{e.content[0]}</p>}
+      {e.content && <p className="text-xs text-danger">{e.content[0]}</p>}
       <div className="flex flex-wrap items-end gap-3">
         <fieldset className="flex flex-wrap gap-1.5">
           <legend className="sr-only">Tipo</legend>
           {POST_KINDS.map((k, i) => (
             <label
               key={k.value}
-              className="border-line has-checked:border-violet has-checked:bg-violet cursor-pointer rounded-full border px-3 py-1 text-xs font-medium has-checked:text-white"
+              className="cursor-pointer rounded-full border border-line px-3 py-1 text-xs font-medium has-checked:border-violet has-checked:bg-violet has-checked:text-white"
             >
               <input
                 type="radio"
@@ -62,9 +62,9 @@ export function PostComposer({ hasLinkedin }: { hasLinkedin: boolean }) {
         <SubmitButton pendingLabel="Publicando…">Publicar</SubmitButton>
       </div>
       {!hasLinkedin && (
-        <p className="text-ink-soft text-xs">
+        <p className="text-xs text-ink-soft">
           Dica: coloque seu LinkedIn no{" "}
-          <Link href="/perfil" className="text-violet font-semibold">
+          <Link href="/perfil" className="font-semibold text-violet">
             perfil
           </Link>{" "}
           para ele aparecer nas suas publicações.
