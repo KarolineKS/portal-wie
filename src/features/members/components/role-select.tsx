@@ -1,6 +1,6 @@
 "use client";
 
-import { inputBaseClass } from "@/components/ui/form";
+import { Select } from "@/components/ui/select";
 import { setRole } from "../admin-actions";
 
 const ROLES = [
@@ -12,36 +12,21 @@ const ROLES = [
 /** Mudar a opção já salva. Pede confirmação antes de dar ou tirar acesso de admin. */
 export function RoleSelect({ userId, name, role }: { userId: string; name: string; role: string }) {
   return (
-    <form action={setRole.bind(null, userId)}>
-      <label htmlFor={`role-${userId}`} className="sr-only">
-        Papel de {name}
-      </label>
-      <select
-        id={`role-${userId}`}
+    <form action={setRole.bind(null, userId)} className="w-44">
+      <Select
         name="role"
+        aria-label={`Papel de ${name}`}
         defaultValue={role}
-        className={`w-40 ${inputBaseClass} py-2`}
-        onChange={(e) => {
-          const next = e.currentTarget.value;
+        options={[...ROLES]}
+        onChange={(next, input) => {
           const touchesAdmin = next === "admin" || role === "admin";
-          if (
-            touchesAdmin &&
-            !window.confirm(
-              `Mudar o acesso de ${name} para "${ROLES.find((r) => r.value === next)?.label}"?`,
-            )
-          ) {
-            e.currentTarget.value = role;
-            return;
+          const label = ROLES.find((r) => r.value === next)?.label;
+          if (touchesAdmin && !window.confirm(`Mudar o acesso de ${name} para "${label}"?`)) {
+            return false;
           }
-          e.currentTarget.form?.requestSubmit();
+          input.form?.requestSubmit();
         }}
-      >
-        {ROLES.map((r) => (
-          <option key={r.value} value={r.value}>
-            {r.label}
-          </option>
-        ))}
-      </select>
+      />
     </form>
   );
 }

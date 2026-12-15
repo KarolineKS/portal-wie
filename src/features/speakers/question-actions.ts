@@ -32,7 +32,7 @@ export async function askQuestion(
 ): Promise<ActionState> {
   const user = await requireUser();
   const event = await getEvent(z.uuid().parse(eventId));
-  if (!event) return { error: "Evento não encontrado." };
+  if (!event || event.status !== "published") return { error: "Evento não encontrado." };
   const values = formToObject(formData);
   const parsed = contentSchema.safeParse(values);
   if (!parsed.success) return fromZodError(parsed.error, values);

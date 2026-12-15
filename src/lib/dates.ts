@@ -1,8 +1,19 @@
 /**
- * Utilitários de data. Tudo que o usuário vê e digita está no fuso do grupo;
- * no banco, as datas ficam em UTC.
+ * Utilitários de data. No banco tudo fica em UTC; na tela, cada pessoa vê e digita
+ * horários no próprio fuso (ver `src/lib/timezone.ts`). `APP_TIMEZONE` é o fuso da
+ * organização, usado quando o da pessoa ainda não é conhecido e nos certificados.
  */
 export const APP_TIMEZONE = "America/Sao_Paulo";
+
+/** Devolve o fuso IANA se ele for válido (ex.: "America/Rio_Branco"); senão, o da organização. */
+export function normalizeTimeZone(value: string | null | undefined): string {
+  if (!value || value.length > 64) return APP_TIMEZONE;
+  try {
+    return new Intl.DateTimeFormat("en-US", { timeZone: value }).resolvedOptions().timeZone;
+  } catch {
+    return APP_TIMEZONE;
+  }
+}
 export const APP_LOCALE = "pt-BR";
 
 type Parts = { year: number; month: number; day: number; hour: number; minute: number };
@@ -123,40 +134,92 @@ export function monthGridRange(year: number, month: number, timeZone = APP_TIMEZ
   return { start, end };
 }
 
-const dateTimeFmt = new Intl.DateTimeFormat(APP_LOCALE, {
-  timeZone: APP_TIMEZONE,
-  weekday: "short",
-  day: "2-digit",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-const dateFmt = new Intl.DateTimeFormat(APP_LOCALE, {
-  timeZone: APP_TIMEZONE,
-  day: "2-digit",
-  month: "long",
-  year: "numeric",
-});
-const timeFmt = new Intl.DateTimeFormat(APP_LOCALE, {
-  timeZone: APP_TIMEZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-});
 const monthFmt = new Intl.DateTimeFormat(APP_LOCALE, {
   timeZone: "UTC",
   month: "long",
   year: "numeric",
 });
-
-export const formatDateTime = (d: Date) => dateTimeFmt.format(d);
-export const formatDate = (d: Date) => dateFmt.format(d);
-export const formatTime = (d: Date) => timeFmt.format(d);
 export const formatMonthTitle = (year: number, month: number) =>
   monthFmt.format(new Date(Date.UTC(year, month - 1, 15)));
 
-export function formatEventRange(startsAt: Date, endsAt: Date) {
-  const sameDay = dayKey(startsAt) === dayKey(endsAt);
-  return sameDay
-    ? `${formatDateTime(startsAt)} – ${formatTime(endsAt)}`
-    : `${formatDateTime(startsAt)} – ${formatDateTime(endsAt)}`;
+const relativeFmt = new Intl.RelativeTimeFormat(APP_LOCALE, { numeric: "auto" });
+
+function buildDateFormat(timeZone: string) {
+  const fmt = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(APP_LOCALE, { timeZone, ...options });
+  const dateTimeFmt = fmt({
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const dateFmt = fmt({ day: "2-digit", month: "long", year: "numeric" });
+  const timeFmt = fmt({ hour: "2-digit", minute: "2-digit" });
+  const dayFmt = fmt({ day: "2-digit" });
+  const monthShortFmt = fmt({ month: "short" });
+  const weekdayFmt = fmt({ weekday: "long" });
+  const zoneFmt = fmt({ timeZoneName: "longGeneric" });
+
+  const dateTime = (d: Date) => dateTimeFmt.format(d);
+  const date = (d: Date) => dateFmt.format(d);
+  const time = (d: Date) => timeFmt.format(d);
+  const key = (d: Date) => dayKey(d, timeZone);
+
+  return {
+    timeZone,
+    dateTime,
+    date,
+    time,
+    /** Dia do mês com dois dígitos ("05"). */
+    day: (d: Date) => dayFmt.format(d),
+    /** Mês abreviado sem ponto ("mar"). */
+    monthShort: (d: Date) => monthShortFmt.format(d).replace(".", ""),
+    weekday: (d: Date) => weekdayFmt.format(d),
+    dayKey: key,
+    /** Nome do fuso para mostrar na tela, ex.: "Horário de Brasília". */
+    zoneName: () =>
+      zoneFmt.formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value ?? timeZone,
+    eventRange: (startsAt: Date, endsAt: Date) =>
+      key(startsAt) === key(endsAt)
+        ? `${dateTime(startsAt)} – ${time(endsAt)}`
+        : `${dateTime(startsAt)} – ${dateTime(endsAt)}`,
+    /** "agora", "há 5 minutos", "ontem"; depois de uma semana, a data. */
+    relative: (d: Date, now: Date) => {
+      const minutes = Math.round((d.getTime() - now.getTime()) / 60_000);
+      if (minutes > -1) return "agora";
+      if (minutes > -60) return relativeFmt.format(minutes, "minute");
+      const hours = Math.round(minutes / 60);
+      if (hours > -24) return relativeFmt.format(hours, "hour");
+      const days = Math.round(hours / 24);
+      if (days > -7) return relativeFmt.format(days, "day");
+      return date(d);
+    },
+    currentYearMonth: (now = new Date()) => currentYearMonth(now, timeZone),
+    monthGridRange: (year: number, month: number) => monthGridRange(year, month, timeZone),
+    parseLocal: (value: string) => parseLocalDateTime(value, timeZone),
+    toInput: (d: Date) => toLocalInputValue(d, timeZone),
+  };
 }
+
+export type DateFormat = ReturnType<typeof buildDateFormat>;
+
+const formats = new Map<string, DateFormat>();
+
+/** Formatadores de data num fuso. Os `Intl` são caros, então ficam guardados por fuso. */
+export function dateFormat(timeZone: string = APP_TIMEZONE): DateFormat {
+  let f = formats.get(timeZone);
+  if (!f) {
+    f = buildDateFormat(timeZone);
+    formats.set(timeZone, f);
+  }
+  return f;
+}
+
+// Atalhos no fuso da organização (certificados, testes e textos fora de uma requisição).
+const org = dateFormat(APP_TIMEZONE);
+export const formatDateTime = org.dateTime;
+export const formatDate = org.date;
+export const formatTime = org.time;
+export const formatRelative = org.relative;
+export const formatEventRange = org.eventRange;

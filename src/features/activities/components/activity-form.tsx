@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/ui/form";
+import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { type ActionState, fieldDefault, initialActionState } from "@/lib/action-state";
 
@@ -22,6 +23,8 @@ type Props = {
   events: { id: string; title: string }[];
   defaults?: Partial<ActivityFormValues>;
   submitLabel: string;
+  /** Nome do fuso em que o prazo é digitado. */
+  zoneName: string;
 };
 
 const TYPES = [
@@ -30,7 +33,7 @@ const TYPES = [
   { name: "acceptsText", label: "Texto", hint: "Resposta escrita" },
 ] as const;
 
-export function ActivityForm({ action, events, defaults = {}, submitLabel }: Props) {
+export function ActivityForm({ action, events, defaults = {}, submitLabel, zoneName }: Props) {
   const [state, formAction] = useActionState(action, initialActionState);
   const e = state.fieldErrors ?? {};
   const v = (name: keyof ActivityFormValues) =>
@@ -84,6 +87,7 @@ export function ActivityForm({ action, events, defaults = {}, submitLabel }: Pro
           name="dueTime"
           type="time"
           defaultValue={v("dueTime") ?? "23:59"}
+          hint={zoneName}
           errors={e.dueTime}
         />
         <Field
@@ -103,20 +107,16 @@ export function ActivityForm({ action, events, defaults = {}, submitLabel }: Pro
         errors={e.eventId}
         className="sm:col-span-2"
       >
-        <select
+        <Select
           id="eventId"
           name="eventId"
           key={v("eventId") ?? ""}
           defaultValue={v("eventId") ?? ""}
-          className={inputClass}
-        >
-          <option value="">Nenhuma</option>
-          {events.map((ev) => (
-            <option key={ev.id} value={ev.id}>
-              {ev.title}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: "", label: "Nenhuma" },
+            ...events.map((ev) => ({ value: ev.id, label: ev.title })),
+          ]}
+        />
       </Field>
       <fieldset className="sm:col-span-2">
         <legend className="mb-2 text-sm font-medium">Como as participantes entregam?</legend>

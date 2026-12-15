@@ -28,3 +28,13 @@ export async function requireEventManager(eventId: string) {
   if (!(await canManageEvent(user, eventId))) redirect("/painel");
   return user;
 }
+
+/**
+ * Quem pode corrigir as entregas de uma atividade: admin sempre; palestrante só
+ * quando a atividade é de uma aula dela. Atividades sem aula ficam com a organização.
+ */
+export async function canReviewActivity(user: CurrentUser, activity: { eventId: string | null }) {
+  if (user.role === "admin") return true;
+  if (user.role !== "speaker" || !activity.eventId) return false;
+  return isSpeakerOf(user.id, activity.eventId);
+}

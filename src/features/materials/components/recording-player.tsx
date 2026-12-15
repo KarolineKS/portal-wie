@@ -6,7 +6,7 @@ import { isDriveLink, videoEmbedUrl } from "../video";
 export function RecordingPlayer({ title, url }: { title: string; url: string }) {
   const embed = videoEmbedUrl(url);
   return (
-    <figure className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+    <figure className="overflow-hidden rounded-(--radius-card) border border-line bg-white">
       {embed ? (
         <div className="aspect-video bg-ink">
           <iframe
@@ -20,7 +20,7 @@ export function RecordingPlayer({ title, url }: { title: string; url: string }) 
           />
         </div>
       ) : (
-        <div className="grid aspect-video place-items-center brand-band">
+        <div className="grid aspect-video place-items-center bg-mist">
           <a
             href={url}
             target="_blank"
@@ -33,7 +33,7 @@ export function RecordingPlayer({ title, url }: { title: string; url: string }) 
       )}
       <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm">
         <span className="flex flex-1 items-center gap-2 font-semibold">
-          <PlayCircle className="size-4 text-orchid" aria-hidden />
+          <PlayCircle className="size-4 text-ink-soft" aria-hidden />
           {title}
         </span>
         {embed && (

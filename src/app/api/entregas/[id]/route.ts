@@ -1,12 +1,13 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { submissions } from "@/db/schema";
+import { activities, submissions } from "@/db/schema";
 import { idSchema } from "@/features/events/schemas";
+import { canReviewActivity } from "@/features/speakers/access";
 import { getCurrentUser } from "@/lib/dal";
 import { openUpload } from "@/lib/storage";
 import { contentDisposition, isInlineMime } from "@/lib/uploads";
 
-/** Arquivo de uma entrega: só a autora e as administradoras abrem. */
+/** Arquivo de uma entrega: abrem a autora, as administradoras e a palestrante da aula. */
 export async function GET(_request: Request, ctx: RouteContext<"/api/entregas/[id]">) {
   const user = await getCurrentUser();
   if (!user) return new Response("Não autorizado", { status: 401 });
@@ -14,13 +15,16 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/entregas/[i
   const id = idSchema.safeParse((await ctx.params).id);
   if (!id.success) return new Response("Não encontrado", { status: 404 });
 
-  const [sub] = await getDb()
-    .select()
+  const [row] = await getDb()
+    .select({ sub: submissions, eventId: activities.eventId })
     .from(submissions)
+    .innerJoin(activities, eq(activities.id, submissions.activityId))
     .where(eq(submissions.id, id.data))
     .limit(1);
+  const sub = row?.sub;
+  const allowed = !!row && (row.sub.userId === user.id || (await canReviewActivity(user, row)));
   // 404 também para quem não pode ver, para não revelar que a entrega existe.
-  if (!sub || !sub.fileKey || (sub.userId !== user.id && user.role !== "admin")) {
+  if (!sub || !sub.fileKey || !allowed) {
     return new Response("Não encontrado", { status: 404 });
   }
 

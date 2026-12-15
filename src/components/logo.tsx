@@ -16,9 +16,9 @@ export function Logo({
 }) {
   return (
     <Link href={href} className="flex items-center gap-2.5" aria-label="WIE Vision Academy, início">
-      <Image src={mark} alt="" width={40} height={40} priority className="size-10" />
+      <Image src={mark} alt="" width={32} height={32} priority className="size-8" />
       {!compact && (
-        <span className="leading-tight">
+        <span className="leading-tight whitespace-nowrap">
           <span
             className={cn(
               "block font-display text-base font-bold",
@@ -28,12 +28,9 @@ export function Logo({
             WIE Vision
           </span>
           <span
-            className={cn(
-              "block font-mono text-[10px] tracking-[0.2em] uppercase",
-              tone === "dark" ? "text-gold" : "text-violet",
-            )}
+            className={cn("block text-xs", tone === "dark" ? "text-white/60" : "text-ink-soft")}
           >
-            Academy
+            Academy · IEEE WIE
           </span>
         </span>
       )}

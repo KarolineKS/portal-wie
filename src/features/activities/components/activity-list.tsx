@@ -1,11 +1,12 @@
 import { ChevronRight, ClipboardList, Star } from "lucide-react";
 import Link from "next/link";
-import { formatDateTime } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 import type { UserActivity } from "../queries";
 import { activityView } from "../rules";
 import { StatusBadge } from "./status-badge";
 
-export function ActivityList({ items, now }: { items: UserActivity[]; now: Date }) {
+export async function ActivityList({ items, now }: { items: UserActivity[]; now: Date }) {
+  const df = await getDateFormat();
   return (
     <ul className="flex flex-col gap-3">
       {items.map((a) => {
@@ -14,7 +15,7 @@ export function ActivityList({ items, now }: { items: UserActivity[]; now: Date 
           <li key={a.id}>
             <Link
               href={`/atividades/${a.id}`}
-              className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-4 shadow-soft transition hover:border-violet/40 hover:shadow-lift"
+              className="group flex items-center gap-4 rounded-(--radius-card) border border-line bg-white p-4 transition hover:border-violet/40"
             >
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet/10 text-violet">
                 <ClipboardList className="size-5" aria-hidden />
@@ -24,7 +25,7 @@ export function ActivityList({ items, now }: { items: UserActivity[]; now: Date 
                   {a.title}
                 </span>
                 <span className="mt-0.5 block truncate text-sm text-ink-soft">
-                  {a.dueAt ? `Prazo: ${formatDateTime(a.dueAt)}` : "Sem prazo"}
+                  {a.dueAt ? `Prazo: ${df.dateTime(a.dueAt)}` : "Sem prazo"}
                   {a.eventTitle && ` · ${a.eventTitle}`}
                 </span>
               </span>
@@ -32,7 +33,7 @@ export function ActivityList({ items, now }: { items: UserActivity[]; now: Date 
                 <StatusBadge view={view} />
                 {a.points > 0 && (
                   <span className="flex items-center gap-1 text-xs font-semibold text-[#8a6614]">
-                    <Star className="size-3 fill-gold text-gold" aria-hidden /> {a.points} pts
+                    <Star className="size-3 text-ink-faint" aria-hidden /> {a.points} pts
                   </span>
                 )}
               </span>

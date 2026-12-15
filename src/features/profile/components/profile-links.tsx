@@ -54,7 +54,7 @@ export function ProfileLinks({
             target="_blank"
             rel="noopener noreferrer nofollow"
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border border-line bg-white font-semibold transition hover:border-violet/50 hover:shadow-sm",
+              "inline-flex items-center gap-1.5 rounded-full border border-line bg-white font-semibold transition hover:border-line-strong",
               size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm",
             )}
           >

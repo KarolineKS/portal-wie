@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { eventSchema } from "./schemas";
+import { dateFormat } from "@/lib/dates";
+import { eventSchema, eventSchemaIn } from "./schemas";
 
 const valid = {
   title: "Oficina de Git",
@@ -31,5 +32,19 @@ describe("eventSchema", () => {
 
   it("recusa ano com mais de 4 dígitos", () => {
     expect(eventSchema.safeParse({ ...valid, date: "202719-01-15" }).success).toBe(false);
+  });
+});
+
+describe("eventSchemaIn (fuso de quem cadastra)", () => {
+  it("14h no Acre é 16h em Brasília e 19h UTC", () => {
+    const result = eventSchemaIn("America/Rio_Branco").parse({
+      ...valid,
+      date: "2026-03-10",
+      startTime: "14:00",
+      endTime: "16:00",
+    });
+    expect(result.startsAt.toISOString()).toBe("2026-03-10T19:00:00.000Z");
+    expect(dateFormat("America/Sao_Paulo").time(result.startsAt)).toBe("16:00");
+    expect(dateFormat("America/Rio_Branco").time(result.startsAt)).toBe("14:00");
   });
 });

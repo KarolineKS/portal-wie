@@ -80,12 +80,20 @@ Nome, chamada, público-alvo, link do grupo de WhatsApp e Instagram ficam em `sr
 
 Precisa de um Postgres e das variáveis do `.env.example`. Rode `pnpm db:migrate` contra o banco de produção antes de subir a versão.
 
+### Vercel
+
+1. Em **Add New → Project**, importe `KarolineKS/portal-wiee`. Use a branch de produção `main`, a raiz do repositório, o preset **Next.js** e Node.js **22.x**. O projeto usa pnpm e o comando de build é `pnpm build`.
+2. Em **Environment Variables**, configure `DATABASE_URL` com o Transaction pooler do Supabase e `SESSION_SECRET` com um segredo estável de pelo menos 32 caracteres. Para gerar um segredo, use `openssl rand -base64 32`. Configure um banco separado para previews que precisem de dados.
+3. Aplique as migrations pendentes uma vez com `pnpm db:migrate` em um ambiente com `DIRECT_URL` apontando para o Session pooler de produção. Depois do deploy, confira a home, o login e a agenda no domínio publicado.
+
+O armazenamento atual de fotos, entregas e anexos usa o disco do servidor. Para abrir esses recursos na Vercel, é preciso conectar armazenamento privado de objetos e adaptar o envio de arquivos grandes. Materiais cadastrados por link externo já funcionam sem disco.
+
 ### Supabase
 
 1. Crie o projeto em supabase.com, de preferência na região São Paulo (`sa-east-1`).
 2. Em **Connect**, copie as duas URLs para o `.env`, trocando `[YOUR-PASSWORD]` pela senha do banco e terminando com `?sslmode=require`:
    - `DATABASE_URL`: **Transaction pooler**, porta 6543. É a que o portal usa.
-   - `DIRECT_URL`: **Session pooler** ou conexão direta, porta 5432. É a que as migrations usam.
+   - `DIRECT_URL`: **Session pooler**, porta 5432. É a que as migrations usam. Evite a conexão direta (`db.<ref>.supabase.co`): ela só tem IPv6 e falha em redes sem IPv6 (`EHOSTUNREACH`).
 3. Rode `pnpm db:migrate` e `pnpm db:seed`.
 
 O portal acessa o banco direto pelo servidor e não usa a API REST do Supabase. A migration `0004_enable_rls` liga o RLS em todas as tabelas sem nenhuma policy, então a API pública não lê nem grava nada, nem com a chave `anon`. O portal continua funcionando porque conecta como dono das tabelas.

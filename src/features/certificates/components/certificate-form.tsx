@@ -4,7 +4,6 @@ import { useActionState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { type ActionState, fieldDefault, initialActionState } from "@/lib/action-state";
-import { formatDate } from "@/lib/dates";
 
 export type CertificateFormValues = {
   title: string;
@@ -34,7 +33,8 @@ export function CertificateForm({
   submitLabel,
 }: {
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
-  events: { id: string; title: string; startsAt: Date }[];
+  /** `dateLabel` já vem formatado no fuso de quem está cadastrando. */
+  events: { id: string; title: string; dateLabel: string }[];
   defaults?: CertificateFormValues;
   submitLabel: string;
 }) {
@@ -126,7 +126,7 @@ export function CertificateForm({
                   />
                   <span className="min-w-0 text-sm">
                     <span className="block truncate font-medium">{ev.title}</span>
-                    <span className="text-xs text-ink-soft">{formatDate(ev.startsAt)}</span>
+                    <span className="text-xs text-ink-soft">{ev.dateLabel}</span>
                   </span>
                 </label>
               </li>

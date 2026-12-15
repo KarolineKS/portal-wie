@@ -21,13 +21,14 @@ import {
 } from "@/features/certificates/queries";
 import { idSchema } from "@/features/events/schemas";
 import { requireAdmin } from "@/lib/dal";
-import { formatDateTime } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 
 export const metadata: Metadata = { title: "Certificado · Admin" };
 
 export default async function AdminCertificatePage({
   params,
 }: PageProps<"/admin/certificados/[id]">) {
+  const df = await getDateFormat();
   await requireAdmin();
   const id = idSchema.safeParse((await params).id);
   if (!id.success) notFound();
@@ -44,11 +45,10 @@ export default async function AdminCertificatePage({
   return (
     <>
       <PageHeader
-        eyebrow="Certificados"
         title={cert.title}
         description={
           cert.releasedAt
-            ? `Liberado em ${formatDateTime(cert.releasedAt)}. Quem tem as presenças já pode baixar.`
+            ? `Liberado em ${df.dateTime(cert.releasedAt)}. Quem tem as presenças já pode baixar.`
             : "Rascunho: as participantes ainda não veem este certificado."
         }
         actions={
@@ -88,7 +88,7 @@ export default async function AdminCertificatePage({
 
       <section aria-labelledby="pessoas" className="mb-8">
         <SectionTitle id="pessoas">Participantes</SectionTitle>
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+        <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-white">
           {people.map((p) => {
             const ok = p.attended >= cert.minAttendances;
             return (
@@ -144,7 +144,7 @@ export default async function AdminCertificatePage({
         </ul>
       </section>
 
-      <details className="group mb-6 rounded-2xl border border-line bg-white shadow-soft">
+      <details className="group mb-6 rounded-(--radius-card) border border-line bg-white">
         <summary className="flex cursor-pointer list-none items-center justify-between p-5 font-display text-lg font-bold">
           Dados do certificado
           <span className="text-sm font-semibold text-violet group-open:hidden">Editar</span>
@@ -152,7 +152,7 @@ export default async function AdminCertificatePage({
         <div className="border-t border-line p-5">
           <CertificateForm
             action={updateCertificate.bind(null, cert.id)}
-            events={events}
+            events={events.map((ev) => ({ ...ev, dateLabel: df.date(ev.startsAt) }))}
             submitLabel="Salvar alterações"
             defaults={{
               title: cert.title,

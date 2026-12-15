@@ -40,6 +40,9 @@ Estão priorizadas em [tech-debt.md](tech-debt.md):
 - Encerrar a sessão no navegador não invalida o cookie em outro dispositivo (a sessão não fica no banco).
 - Não há Content-Security-Policy.
 - Não há log de auditoria das ações de admin, além de `created_by_id` nos pontos.
+- Qualquer pessoa pode se cadastrar como palestrante (`/cadastro?como=palestrante`). Por isso a palestra que ela lança entra com `status = pending`: fica fora da agenda, do site público, do check-in e das perguntas até uma administradora aprovar. Ninguém se cadastra como admin; o schema do cadastro só aceita `member` ou `speaker`.
+- Palestrantes corrigem entregas e abrem os arquivos só das atividades ligadas às aulas delas (`canReviewActivity` em `features/speakers/access.ts`). Atividades sem aula ficam só com a administração.
+- Qualquer administradora pode tornar outra pessoa administradora ou criar a conta dela (`addStaff` em `features/members/admin-actions.ts`). A senha provisória é gerada com `crypto.randomInt` (12 caracteres, cerca de 69 bits), aparece uma única vez na tela e não é obrigatório trocá-la no primeiro acesso. Ninguém consegue mudar o próprio papel, então sempre sobra pelo menos uma administradora.
 
 ## Dados pessoais (LGPD)
 

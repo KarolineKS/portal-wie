@@ -16,6 +16,8 @@ import {
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
 export const roleEnum = pgEnum("role", ["member", "speaker", "admin"]);
+/** `pending`: palestra lançada por uma palestrante, esperando a organização aprovar. */
+export const eventStatusEnum = pgEnum("event_status", ["pending", "published"]);
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -49,6 +51,7 @@ export const events = pgTable(
     points: integer("points").notNull().default(10),
     /** Código que a organização mostra na aula para as participantes fazerem check-in. */
     checkinCode: text("checkin_code"),
+    status: eventStatusEnum("status").notNull().default("published"),
     createdById: uuid("created_by_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })

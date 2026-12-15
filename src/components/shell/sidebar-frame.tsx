@@ -2,16 +2,16 @@
 
 import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
-import { cn } from "@/components/ui/cn";
+import { Suspense, useEffect, useRef, useState } from "react";
 
-function CloseOnNavigate({ onChange }: { onChange: () => void }) {
+function CloseOnNavigate({ dialog }: { dialog: React.RefObject<HTMLDialogElement | null> }) {
   const pathname = usePathname();
-  useEffect(onChange, [pathname, onChange]);
+  useEffect(() => {
+    dialog.current?.close();
+  }, [pathname, dialog]);
   return null;
 }
 
-/** Menu lateral fixo no desktop e gaveta no celular. */
 export function SidebarFrame({
   topbar,
   children,
@@ -19,46 +19,65 @@ export function SidebarFrame({
   topbar: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) dialog.current?.close();
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [open]);
+
   return (
     <>
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-night px-4 py-3 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white px-4 py-2 lg:hidden">
         {topbar}
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            setOpen(true);
+            dialog.current?.showModal();
+          }}
           aria-label="Abrir menu"
+          aria-controls="menu-mobile"
           aria-expanded={open}
-          className="rounded-lg p-2 text-white hover:bg-white/10"
+          className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-ink hover:bg-mist"
         >
-          <Menu className="size-5" />
+          Menu <Menu className="size-5" aria-hidden />
         </button>
-      </div>
+      </header>
       <Suspense>
-        <CloseOnNavigate onChange={() => setOpen(false)} />
+        <CloseOnNavigate dialog={dialog} />
       </Suspense>
-      {open && (
-        <button
-          type="button"
-          aria-label="Fechar menu"
-          onClick={() => setOpen(false)}
-          className="fixed inset-0 z-40 bg-night/60 backdrop-blur-sm lg:hidden"
-        />
-      )}
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col overflow-y-auto bg-night text-white transition-transform lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:translate-x-0",
-          open ? "translate-x-0" : "-translate-x-full",
-        )}
+      <dialog
+        id="menu-mobile"
+        ref={dialog}
+        aria-label="Menu de navegação"
+        onClose={() => setOpen(false)}
+        onClick={(e) => {
+          if (e.target instanceof Element && e.target.closest("a[href]")) dialog.current?.close();
+          if (
+            e.target === e.currentTarget &&
+            e.clientX >= e.currentTarget.getBoundingClientRect().right
+          )
+            dialog.current?.close();
+        }}
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[90vw] overflow-y-auto bg-white p-0 text-ink backdrop:bg-night/45"
       >
         <button
           type="button"
-          onClick={() => setOpen(false)}
           aria-label="Fechar menu"
-          className="absolute top-4 right-3 rounded-lg p-2 text-white/70 hover:bg-white/10 lg:hidden"
+          onClick={() => dialog.current?.close()}
+          className="absolute top-4 right-2 z-10 grid size-11 place-items-center rounded-md text-white hover:bg-white/10"
         >
-          <X className="size-5" />
+          <X className="size-5" aria-hidden />
         </button>
+        {open && <div className="flex min-h-full flex-col">{children}</div>}
+      </dialog>
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-white lg:flex">
         {children}
       </aside>
     </>

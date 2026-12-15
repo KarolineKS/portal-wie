@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/layout";
 import { cn } from "@/components/ui/cn";
-import { formatDateTime } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 import type { RaffleWithWinners } from "../queries";
 
 export function RaffleCriteria({ raffle }: { raffle: RaffleWithWinners }) {
@@ -18,7 +18,7 @@ export function RaffleCriteria({ raffle }: { raffle: RaffleWithWinners }) {
   );
 }
 
-export function RaffleCard({
+export async function RaffleCard({
   raffle,
   viewerId,
   footer,
@@ -27,19 +27,18 @@ export function RaffleCard({
   viewerId?: string;
   footer?: React.ReactNode;
 }) {
+  const df = await getDateFormat();
   const drawn = !!raffle.drawnAt;
   return (
-    <article
-      className={cn("rounded-2xl border bg-white p-5", drawn ? "border-gold/40" : "border-line")}
-    >
+    <article className={cn("rounded-(--radius-card) border border-line bg-white p-5")}>
       <div className="flex flex-wrap items-center gap-2">
-        {drawn ? <Badge tone="gold">★ Sorteado</Badge> : <Badge tone="iris">Em breve</Badge>}
+        {drawn ? <Badge tone="gold">Sorteado</Badge> : <Badge tone="iris">Em breve</Badge>}
         {drawn && (
-          <span className="font-mono text-xs text-ink-soft">{formatDateTime(raffle.drawnAt!)}</span>
+          <span className="tabular text-xs text-ink-soft">{df.dateTime(raffle.drawnAt!)}</span>
         )}
       </div>
       <h2 className="mt-2 font-display text-xl font-bold">{raffle.title}</h2>
-      <p className="mt-1 font-medium text-violet">Prêmio: {raffle.prize}</p>
+      <p className="mt-1 font-medium">Prêmio: {raffle.prize}</p>
       {raffle.description && (
         <p className="mt-2 text-sm whitespace-pre-line">{raffle.description}</p>
       )}
@@ -61,13 +60,13 @@ export function RaffleCard({
               key={w.userId}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2",
-                w.userId === viewerId ? "bg-gold/25" : "bg-gold/10",
+                w.userId === viewerId ? "bg-gold/15" : "bg-mist",
               )}
             >
-              <span className="font-mono text-sm font-semibold text-[#8a6614]">{w.position}º</span>
+              <span className="tabular text-sm font-semibold text-ink-soft">{w.position}º</span>
               <span className="font-semibold">
                 {w.name}
-                {w.userId === viewerId && " — é você! 🎉"}
+                {w.userId === viewerId && " (você)"}
               </span>
               {w.course && <span className="truncate text-xs text-ink-soft">{w.course}</span>}
             </li>

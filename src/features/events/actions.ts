@@ -21,7 +21,7 @@ export async function checkIn(
   if (!parsed.success) return fromZodError(parsed.error);
 
   const event = await getEvent(id.data);
-  if (!event) return { error: "Evento não encontrado." };
+  if (!event || event.status !== "published") return { error: "Evento não encontrado." };
   if (!event.checkinCode) return { error: "Este evento não tem check-in por código." };
   if (!isCheckinOpen(event)) return { error: "O check-in deste evento não está aberto agora." };
   if (parsed.data.code !== event.checkinCode) {

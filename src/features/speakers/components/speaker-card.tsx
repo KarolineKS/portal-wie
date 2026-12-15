@@ -14,7 +14,7 @@ export function SpeakerCard({
   return (
     <article
       className={cn(
-        "flex flex-col items-center rounded-3xl p-6 text-center",
+        "flex flex-col items-center rounded-(--radius-card) p-6 text-center",
         tone === "light" ? "border border-line bg-white" : "border border-white/10 bg-white/5",
       )}
     >

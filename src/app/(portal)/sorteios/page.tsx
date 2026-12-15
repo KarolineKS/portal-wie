@@ -13,7 +13,6 @@ export default async function RafflesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Prêmios"
         title="Sorteios"
         description="Os sorteios são feitos pelo portal, entre as participantes que cumprem os critérios. O resultado fica registrado aqui."
       />

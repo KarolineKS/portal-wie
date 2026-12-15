@@ -2,18 +2,16 @@ import {
   ArrowRight,
   CalendarDays,
   CheckCircle2,
-  Gift,
+  Clock,
   MapPin,
-  Star,
-  Trophy,
+  PlayCircle,
+  FileText,
   Video,
 } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import mark from "../../../../public/brand/mark.png";
 import { buttonClass } from "@/components/ui/button";
-import { Badge, EmptyState, SectionTitle, Stat } from "@/components/ui/layout";
+import { Badge, EmptyState, PageHeader, SectionTitle } from "@/components/ui/layout";
 import { DateTile } from "@/features/events/components/date-tile";
 import { EventList } from "@/features/events/components/event-card";
 import {
@@ -26,11 +24,12 @@ import { materialHref } from "@/features/materials/components/material-list";
 import { getPointHistory, getUserPoints, getUserRank } from "@/features/points/queries";
 import { listRaffles } from "@/features/raffles/queries";
 import { requireUser } from "@/lib/dal";
-import { formatDate, formatTime } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 
 export const metadata: Metadata = { title: "Início" };
 
 export default async function DashboardPage() {
+  const df = await getDateFormat();
   const user = await requireUser();
   const [points, rank, history, upcoming, attended, recent, raffles] = await Promise.all([
     getUserPoints(user.id),
@@ -38,76 +37,55 @@ export default async function DashboardPage() {
     getPointHistory(user.id, 5),
     listUpcomingEvents(5),
     listAttendedEventIds(user.id),
-    listRecentEventMaterials(4),
+    listRecentEventMaterials(5),
     listRaffles(),
   ]);
   const now = new Date();
   const [next, ...later] = upcoming;
   const openRaffle = raffles.find((r) => !r.drawnAt);
-  const firstName = user.name.split(" ")[0];
+  // A equipe organiza: não pontua nem concorre, então o painel dela não mostra isso.
+  const competes = user.role === "member";
 
   return (
     <>
-      <header className="mb-8">
-        <p className="font-mono text-[11px] font-semibold tracking-[0.2em] text-violet uppercase">
-          {formatDate(now)}
-        </p>
-        <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Oi, {firstName}!
-        </h1>
-      </header>
+      <PageHeader
+        title={`Olá, ${user.name.split(" ")[0]}`}
+        description={
+          competes && rank ? (
+            <>
+              <span className="tabular font-medium text-ink">{points} pontos</span> ·{" "}
+              {rank.position}º de {rank.of} no{" "}
+              <Link
+                href="/ranking"
+                className="underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+              >
+                ranking
+              </Link>{" "}
+              · {attended.size} {attended.size === 1 ? "presença" : "presenças"}
+            </>
+          ) : (
+            df.date(now)
+          )
+        }
+      />
 
       {next ? (
-        <NextEventHero event={{ ...next, attended: attended.has(next.id) }} now={now} />
+        <NextEvent event={{ ...next, attended: attended.has(next.id) }} now={now} />
       ) : (
-        <EmptyState
-          title="Nenhum evento marcado por enquanto"
-          icon={<CalendarDays className="size-6" />}
-        >
+        <EmptyState title="Nenhum evento marcado por enquanto" icon={<CalendarDays />}>
           Assim que a organização publicar o próximo evento, ele aparece aqui.
         </EmptyState>
       )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <Stat
-          label="Seus pontos"
-          value={
-            <span className="flex items-center gap-2">
-              {points} <Star className="size-6 fill-gold text-gold" aria-hidden />
-            </span>
-          }
-          hint={
-            <Link href="/ranking" className="font-semibold text-violet hover:underline">
-              Ver ranking
-            </Link>
-          }
-        />
-        <Stat
-          label="Posição no ranking"
-          icon={<Trophy className="size-5" />}
-          value={rank ? `${rank.position}º` : "—"}
-          hint={rank ? `de ${rank.of} participantes` : "Administradoras não entram no ranking"}
-        />
-        <Stat
-          label="Eventos que você foi"
-          icon={<CheckCircle2 className="size-5" />}
-          value={attended.size}
-          hint="Presenças confirmadas"
-        />
-      </div>
-
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_20rem]">
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_18rem]">
         <div className="space-y-10">
           {later.length > 0 && (
             <section aria-labelledby="depois">
               <SectionTitle
                 id="depois"
                 action={
-                  <Link
-                    href="/eventos"
-                    className="text-sm font-semibold text-violet hover:underline"
-                  >
-                    Agenda completa
+                  <Link href="/eventos" className="text-sm text-ink-soft hover:text-ink">
+                    Ver agenda
                   </Link>
                 }
               >
@@ -124,36 +102,31 @@ export default async function DashboardPage() {
             <SectionTitle
               id="novidades"
               action={
-                <Link
-                  href="/materiais"
-                  className="text-sm font-semibold text-violet hover:underline"
-                >
-                  Todas as aulas
+                <Link href="/materiais" className="text-sm text-ink-soft hover:text-ink">
+                  Ver todos
                 </Link>
               }
             >
               Materiais recentes
             </SectionTitle>
             {recent.length ? (
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="divide-y divide-line rounded-(--radius-card) border border-line bg-white">
                 {recent.map((m) => (
                   <li key={m.id}>
                     <a
                       href={materialHref(m)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-full items-start gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft hover:border-violet/40"
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-mist/60"
                     >
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet/10 text-violet">
-                        {m.kind === "recording" ? (
-                          <Video className="size-5" />
-                        ) : (
-                          <ArrowRight className="size-5 -rotate-45" />
-                        )}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate font-semibold">{m.title}</span>
-                        <span className="block truncate text-xs text-ink-soft">{m.eventTitle}</span>
+                      {m.kind === "recording" ? (
+                        <PlayCircle className="size-4 shrink-0 text-ink-faint" aria-hidden />
+                      ) : (
+                        <FileText className="size-4 shrink-0 text-ink-faint" aria-hidden />
+                      )}
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{m.title}</span>
+                      <span className="hidden truncate text-sm text-ink-soft sm:block">
+                        {m.eventTitle}
                       </span>
                     </a>
                   </li>
@@ -167,62 +140,60 @@ export default async function DashboardPage() {
           </section>
         </div>
 
-        <aside className="space-y-6">
-          {openRaffle && (
-            <Link href="/sorteios" className="block">
-              <div className="relative overflow-hidden rounded-2xl p-5 text-white brand-band">
-                <Gift className="size-6 text-gold" aria-hidden />
-                <p className="mt-3 font-mono text-[10px] tracking-[0.2em] text-white/80 uppercase">
-                  Sorteio aberto
-                </p>
-                <p className="mt-1 font-display text-lg font-bold">{openRaffle.prize}</p>
-                <p className="mt-1 text-sm text-white/85">
+        <aside className="space-y-8">
+          {competes && openRaffle && (
+            <section aria-labelledby="sorteio">
+              <SectionTitle id="sorteio">Sorteio aberto</SectionTitle>
+              <Link
+                href="/sorteios"
+                className="block rounded-(--radius-card) border border-line bg-white p-4 hover:border-line-strong"
+              >
+                <p className="font-medium">{openRaffle.prize}</p>
+                <p className="mt-1 text-sm text-ink-soft">
                   {openRaffle.minPoints > 0
                     ? points >= openRaffle.minPoints
                       ? "Você já está concorrendo."
                       : `Faltam ${openRaffle.minPoints - points} pontos para concorrer.`
                     : "Todas as participantes concorrem."}
                 </p>
-              </div>
-            </Link>
+              </Link>
+            </section>
           )}
-          <section aria-labelledby="extrato">
-            <h2 id="extrato" className="mb-3 text-sm font-semibold text-ink-soft">
-              Últimos pontos
-            </h2>
-            {history.length ? (
-              <ul className="divide-y divide-line rounded-2xl border border-line bg-white shadow-soft">
-                {history.map((h) => (
-                  <li
-                    key={h.id}
-                    className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate">{h.reason}</span>
-                      <span className="text-xs text-ink-soft">{formatDate(h.createdAt)}</span>
-                    </span>
-                    <span
-                      className={`font-mono font-semibold ${h.amount > 0 ? "text-success" : "text-danger"}`}
-                    >
-                      {h.amount > 0 ? `+${h.amount}` : h.amount}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="rounded-2xl border border-dashed border-line p-4 text-sm text-ink-soft">
-                Faça check-in no próximo evento com o código da aula para ganhar seus primeiros
-                pontos.
-              </p>
-            )}
-          </section>
+          {competes && (
+            <section aria-labelledby="extrato">
+              <SectionTitle id="extrato">Últimos pontos</SectionTitle>
+              {history.length ? (
+                <ul className="space-y-3">
+                  {history.map((h) => (
+                    <li key={h.id} className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="min-w-0">
+                        <span className="block truncate">{h.reason}</span>
+                        <span className="text-xs text-ink-faint">{df.date(h.createdAt)}</span>
+                      </span>
+                      <span
+                        className={`tabular font-medium ${h.amount > 0 ? "text-success" : "text-danger"}`}
+                      >
+                        {h.amount > 0 ? `+${h.amount}` : h.amount}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-ink-soft">
+                  Faça check-in no próximo evento com o código da aula para ganhar seus primeiros
+                  pontos.
+                </p>
+              )}
+            </section>
+          )}
         </aside>
       </div>
     </>
   );
 }
 
-function NextEventHero({
+/** Próximo evento: a única peça em destaque do painel, sem efeitos, com a ação principal. */
+async function NextEvent({
   event,
   now,
 }: {
@@ -233,72 +204,64 @@ function NextEventHero({
     startsAt: Date;
     endsAt: Date;
     points: number;
+    meetingUrl: string | null;
     attended: boolean;
   };
   now: Date;
 }) {
-  const phase = eventPhase(event, now);
+  const df = await getDateFormat();
+  const live = eventPhase(event, now) === "live";
   const canCheckIn = isCheckinOpen(event, now) && !event.attended;
   return (
     <section
       aria-label="Próximo evento"
-      className="relative overflow-hidden rounded-3xl bg-night p-6 text-white shadow-glow sm:p-8"
+      className="flex flex-col gap-5 rounded-(--radius-card) border border-line bg-white p-5 lg:flex-row lg:flex-wrap lg:items-center"
     >
-      <div aria-hidden className="absolute inset-0 pixel-grid opacity-50" />
-      <Image
-        src={mark}
-        alt=""
-        width={260}
-        height={260}
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 -right-16 hidden size-64 -translate-y-1/2 rounded-full opacity-25 blur-[1px] lg:block"
-      />
-      <div
-        aria-hidden
-        className="absolute -top-24 -right-16 size-80 rounded-full bg-violet/40 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="absolute -bottom-28 left-1/3 size-72 rounded-full bg-orchid/25 blur-3xl"
-      />
-      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center lg:pr-40">
-        <DateTile date={event.startsAt} tone="dark" className="w-20" />
-        <div className="min-w-0 flex-1">
-          <p className="font-mono text-[11px] tracking-[0.2em] text-gold uppercase">
-            {phase === "live" ? "● Acontecendo agora" : "Próximo evento"}
-          </p>
-          <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{event.title}</h2>
-          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/75">
-            <span>
-              {formatTime(event.startsAt)}–{formatTime(event.endsAt)}
-            </span>
-            {event.location && (
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="size-3.5" aria-hidden /> {event.location}
-              </span>
-            )}
-            {event.points > 0 && (
-              <span className="inline-flex items-center gap-1 text-gold">
-                <Star className="size-3.5 fill-current" aria-hidden /> {event.points} pts pela
-                presença
-              </span>
-            )}
-          </p>
-        </div>
-        <div className="flex flex-col gap-2 sm:items-end">
-          {event.attended && (
-            <Badge tone="success">
-              <CheckCircle2 className="size-3" aria-hidden /> Presença confirmada
-            </Badge>
+      <DateTile date={event.startsAt} />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-ink-soft">
+          {live ? (
+            <span className="font-medium text-orchid">Acontecendo agora</span>
+          ) : (
+            "Próximo evento"
           )}
-          <Link
-            href={`/eventos/${event.id}`}
-            className={buttonClass(canCheckIn ? "brand" : "glass")}
+        </p>
+        <h2 className="mt-0.5 font-display text-xl font-bold tracking-[-0.01em]">{event.title}</h2>
+        <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-soft">
+          <span className="tabular inline-flex items-center gap-1.5">
+            <Clock className="size-3.5" aria-hidden />
+            {df.time(event.startsAt)}–{df.time(event.endsAt)}
+          </span>
+          {event.location && (
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="size-3.5" aria-hidden /> {event.location}
+            </span>
+          )}
+          {event.points > 0 && <span>{event.points} pontos pela presença</span>}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        {event.attended && (
+          <Badge tone="success">
+            <CheckCircle2 className="size-3" aria-hidden /> Presença confirmada
+          </Badge>
+        )}
+        {event.meetingUrl && (live || canCheckIn) && (
+          <a
+            href={event.meetingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass(canCheckIn ? "secondary" : "primary")}
           >
-            {canCheckIn ? "Fazer check-in" : "Ver detalhes"}{" "}
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
+            <Video aria-hidden /> Entrar na sala
+          </a>
+        )}
+        <Link
+          href={`/eventos/${event.id}`}
+          className={buttonClass(canCheckIn ? "primary" : "secondary")}
+        >
+          {canCheckIn ? "Fazer check-in" : "Ver aula"} <ArrowRight aria-hidden />
+        </Link>
       </div>
     </section>
   );

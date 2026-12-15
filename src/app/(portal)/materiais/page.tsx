@@ -4,11 +4,12 @@ import { EmptyState, PageHeader } from "@/components/ui/layout";
 import { listGeneralMaterials, listRecentEventMaterials } from "@/features/events/queries";
 import { MaterialList } from "@/features/materials/components/material-list";
 import { requireUser } from "@/lib/dal";
-import { formatDate } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 
 export const metadata: Metadata = { title: "Materiais" };
 
 export default async function MaterialsPage() {
+  const df = await getDateFormat();
   await requireUser();
   const [general, fromEvents] = await Promise.all([
     listGeneralMaterials(),
@@ -29,7 +30,6 @@ export default async function MaterialsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Biblioteca"
         title="Materiais"
         description="Tudo que foi compartilhado nas aulas, mais os documentos gerais do grupo."
       />
@@ -56,7 +56,7 @@ export default async function MaterialsPage() {
               >
                 {group.title}
               </Link>
-              <span className="font-mono text-xs text-ink-soft">{formatDate(group.startsAt)}</span>
+              <span className="tabular text-xs text-ink-soft">{df.date(group.startsAt)}</span>
             </div>
             <MaterialList items={group.items} />
           </section>

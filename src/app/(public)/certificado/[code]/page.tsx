@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { getIssuedByCode } from "@/features/certificates/queries";
 import { CODE_PATTERN, normalizeCertificateCode } from "@/features/certificates/rules";
-import { formatDate } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 
 export const metadata: Metadata = { title: "Verificar certificado", robots: { index: false } };
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Verificar certificado", robots: { in
 export default function VerifyCertificatePage({ params }: PageProps<"/certificado/[code]">) {
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center bg-[#f7f5ff] px-5 py-16">
-      <div aria-hidden className="absolute inset-0 circuit-bg" />
+      <div aria-hidden className="circuit-bg absolute inset-0" />
       <div className="relative w-full max-w-lg">
         <div className="mb-8 flex justify-center">
           <Logo />
@@ -21,7 +21,7 @@ export default function VerifyCertificatePage({ params }: PageProps<"/certificad
         <Suspense
           fallback={
             <div
-              className="h-72 animate-pulse rounded-[2rem] bg-white shadow-lift"
+              className="h-72 animate-pulse rounded-(--radius-card) bg-white"
               aria-label="Verificando"
             />
           }
@@ -39,13 +39,14 @@ export default function VerifyCertificatePage({ params }: PageProps<"/certificad
 }
 
 async function Result({ params }: { params: PageProps<"/certificado/[code]">["params"] }) {
+  const df = await getDateFormat();
   const code = normalizeCertificateCode(decodeURIComponent((await params).code));
   const found = CODE_PATTERN.test(code) ? await getIssuedByCode(code) : null;
   return (
-    <div className="overflow-hidden rounded-[2rem] border border-line bg-white shadow-lift">
+    <div className="overflow-hidden rounded-(--radius-card) border border-line bg-white">
       {found ? (
         <>
-          <div className="flex items-center gap-3 p-6 text-white brand-band">
+          <div className="brand-band flex items-center gap-3 p-6 text-white">
             <BadgeCheck className="size-8 text-gold" aria-hidden />
             <div>
               <p className="font-display text-xl font-extrabold">Certificado válido</p>
@@ -67,7 +68,7 @@ async function Result({ params }: { params: PageProps<"/certificado/[code]">["pa
             </div>
             <div>
               <dt className="text-xs text-ink-soft">Emitido em</dt>
-              <dd className="font-semibold">{formatDate(found.issuedAt)}</dd>
+              <dd className="font-semibold">{df.date(found.issuedAt)}</dd>
             </div>
             <div>
               <dt className="text-xs text-ink-soft">Código</dt>

@@ -16,6 +16,8 @@ export async function listFeed({ kind, limit = 50 }: { kind?: PostKind | null; l
       authorName: users.name,
       authorCourse: users.course,
       authorLinkedin: users.linkedinUrl,
+      authorHeadline: users.headline,
+      authorAvatar: users.avatarKey,
     })
     .from(posts)
     .innerJoin(users, eq(users.id, posts.authorId))
@@ -33,6 +35,7 @@ export async function listFeed({ kind, limit = 50 }: { kind?: PostKind | null; l
           createdAt: comments.createdAt,
           authorId: users.id,
           authorName: users.name,
+          authorAvatar: users.avatarKey,
         })
         .from(comments)
         .innerJoin(users, eq(users.id, comments.authorId))

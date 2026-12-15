@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, JetBrains_Mono, Montserrat } from "next/font/google";
+import { Figtree, JetBrains_Mono, Montserrat } from "next/font/google";
+import { TimeZoneSync } from "@/components/time-zone-sync";
 import "./globals.css";
 
 // Mesma família geométrica do material de divulgação do evento.
 const display = Montserrat({
   variable: "--font-display-face",
   subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
+  weight: ["300", "600", "700", "800", "900"],
 });
 
-const body = Instrument_Sans({
+const body = Figtree({
   variable: "--font-body",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const mono = JetBrains_Mono({
@@ -32,7 +34,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${display.variable} ${body.variable} ${mono.variable}`}>
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        {children}
+        <TimeZoneSync />
+      </body>
     </html>
   );
 }

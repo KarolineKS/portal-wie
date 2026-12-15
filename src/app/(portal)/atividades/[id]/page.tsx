@@ -10,12 +10,13 @@ import { getActivity, getUserSubmission } from "@/features/activities/queries";
 import { activityView, canSubmit } from "@/features/activities/rules";
 import { idSchema } from "@/features/events/schemas";
 import { requireUser } from "@/lib/dal";
-import { formatDateTime } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 import { env } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Atividade" };
 
 export default async function ActivityPage({ params }: PageProps<"/atividades/[id]">) {
+  const df = await getDateFormat();
   const user = await requireUser();
   const id = idSchema.safeParse((await params).id);
   if (!id.success) notFound();
@@ -35,7 +36,7 @@ export default async function ActivityPage({ params }: PageProps<"/atividades/[i
         <ArrowLeft className="size-4" aria-hidden /> Atividades
       </Link>
 
-      <header className="mt-4 rounded-3xl border border-line bg-white p-6">
+      <header className="mt-4 rounded-(--radius-card) border border-line bg-white p-6">
         <StatusBadge view={view} />
         <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight">
           {activity.title}
@@ -43,12 +44,12 @@ export default async function ActivityPage({ params }: PageProps<"/atividades/[i
         <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
           <span className="inline-flex items-center gap-1.5">
             <CalendarClock className="size-4" aria-hidden />
-            {activity.dueAt ? `Prazo: ${formatDateTime(activity.dueAt)}` : "Sem prazo"}
+            {activity.dueAt ? `Prazo: ${df.dateTime(activity.dueAt)}` : "Sem prazo"}
           </span>
           {activity.points > 0 && (
             <span className="inline-flex items-center gap-1.5 text-[#8a6614]">
-              <Star className="size-4 fill-gold text-gold" aria-hidden /> {activity.points} pts ao
-              ser aprovada
+              <Star className="size-4 text-ink-faint" aria-hidden /> {activity.points} pts ao ser
+              aprovada
             </span>
           )}
           {activity.eventId && activity.eventTitle && (
@@ -80,7 +81,7 @@ export default async function ActivityPage({ params }: PageProps<"/atividades/[i
           </h2>
           {submission && (
             <div className="mt-4 space-y-2 rounded-xl bg-mist p-4 text-sm">
-              <p className="text-ink-soft">Enviada em {formatDateTime(submission.submittedAt)}</p>
+              <p className="text-ink-soft">Enviada em {df.dateTime(submission.submittedAt)}</p>
               {submission.fileName && (
                 <a
                   href={`/api/entregas/${submission.id}`}

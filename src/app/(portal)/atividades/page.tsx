@@ -20,7 +20,6 @@ export default async function ActivitiesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Atividades"
         title="Atividades"
         description="Exercícios e desafios das aulas. Cada entrega aprovada pela organização vale pontos no ranking."
       />

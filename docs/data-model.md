@@ -87,3 +87,7 @@ Todas as tabelas têm RLS ligado e nenhuma policy (migration `0004_enable_rls`).
 4. Rode `pnpm db:migrate` localmente e faça commit do schema e da pasta `drizzle/` juntos.
 
 Evite migrations que quebram a versão no ar. Para renomear ou remover uma coluna, faça em duas releases: primeiro o código para de usar a coluna, depois a migration remove.
+
+## Status do evento
+
+`events.status` é `published` (padrão) ou `pending`. Palestras lançadas por palestrantes começam em `pending` e só aparecem para participantes depois que a organização aprova (migration `0010_event_status`). As consultas da agenda, do calendário, dos materiais recentes e do site filtram por `published`.

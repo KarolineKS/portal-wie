@@ -2,7 +2,7 @@ import { cn } from "./cn";
 
 /** Base sem largura, para combinar com `w-20`, `w-44` etc. sem conflito. */
 export const inputBaseClass =
-  "rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/60 focus:border-violet focus:outline-none focus:ring-4 focus:ring-violet/15";
+  "rounded-lg border border-line-strong bg-white px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-faint transition-colors aria-invalid:border-danger focus:border-violet focus:outline-none focus:ring-3 focus:ring-violet/15 disabled:bg-mist disabled:text-ink-soft";
 export const inputClass = `w-full ${inputBaseClass}`;
 
 type FieldProps = {
@@ -48,11 +48,11 @@ export function Field({
           {hint}
         </p>
       )}
-      {errors?.map((e) => (
-        <p key={e} id={`${id}-error`} className="text-xs text-danger">
-          {e}
+      {Boolean(errors?.length) && (
+        <p id={`${id}-error`} className="text-sm text-danger">
+          {errors?.join(" ")}
         </p>
-      ))}
+      )}
     </div>
   );
 }

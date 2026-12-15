@@ -19,7 +19,7 @@ const sizes = {
 };
 
 /**
- * Foto de perfil, ou iniciais sobre o gradiente do logo.
+ * Foto de perfil, ou iniciais sobre um fundo neutro.
  * `photo` é o `avatarKey`; a URL muda quando a foto muda, então o cache nunca mostra a antiga.
  */
 export function Avatar({
@@ -49,10 +49,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className={cn(
-        base,
-        "grid place-items-center bg-linear-135 from-iris via-violet to-orchid font-display font-bold text-white",
-      )}
+      className={cn(base, "grid place-items-center bg-violet/10 font-semibold text-violet-strong")}
     >
       {initials(name)}
     </span>

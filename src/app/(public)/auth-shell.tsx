@@ -1,20 +1,9 @@
 import { ArrowLeft } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Logo } from "@/components/logo";
-import { RetinaField } from "@/features/site/components/retina-field";
-import { EventPass } from "@/features/site/components/event-pass";
-import { getPublicSite } from "@/features/site/queries";
+import iris from "../../../public/site/iris.webp";
 
-async function NextEventPass() {
-  const { program } = await getPublicSite();
-  return <EventPass next={program[0]} />;
-}
-
-/**
- * Entrada do portal: fundo claro com o brilho do logo, a credencial do evento à esquerda
- * e o formulário num cartão à direita.
- */
 export function AuthShell({
   title,
   subtitle,
@@ -25,31 +14,54 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-white">
-      <RetinaField className="absolute inset-0" />
-
-      <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
-        <Logo />
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:text-violet"
-        >
-          <ArrowLeft className="size-4" aria-hidden /> Ver programação
-        </Link>
-      </header>
-
-      <main className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-5 pb-12 lg:grid-cols-2 lg:gap-16">
-        <div className="hidden lg:block">
-          <Suspense fallback={<EventPass />}>
-            <NextEventPass />
-          </Suspense>
+    <div className="mx-auto flex min-h-dvh w-full max-w-[100rem] flex-col bg-canvas lg:grid lg:grid-cols-2 lg:p-4">
+      <aside className="relative hidden min-h-[38rem] overflow-hidden rounded-[1.25rem] bg-night lg:flex lg:flex-col">
+        <div className="relative min-h-64 flex-1">
+          <Image
+            src={iris}
+            alt=""
+            fill
+            loading="eager"
+            sizes="(min-width: 1024px) 50vw, 1px"
+            className="object-cover"
+          />
         </div>
-        <div className="mx-auto w-full max-w-md rounded-[2rem] bg-white/85 p-8 shadow-xl ring-1 shadow-violet/10 ring-line backdrop-blur sm:p-10">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">{title}</h1>
-          {subtitle && <p className="mt-2 text-ink-soft">{subtitle}</p>}
+        <div className="px-9 py-9 text-white xl:px-12 xl:py-10">
+          <p className="max-w-[15ch] font-display text-4xl leading-[1.08] font-semibold tracking-tight xl:text-5xl">
+            Visão computacional{" "}
+            <em className="font-serif font-normal text-[#d8c9ff]">na prática.</em>
+          </p>
+          <p className="mt-5 text-sm text-white/75">IEEE Women in Engineering · Grupo WATTS</p>
+        </div>
+      </aside>
+      <main className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 lg:border-0 lg:px-8">
+          <Logo />
+          <Link
+            href="/#programacao"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-violet"
+          >
+            <ArrowLeft className="size-4" aria-hidden /> Programação
+          </Link>
+        </header>
+        <div className="mx-auto flex w-full max-w-[30rem] flex-1 flex-col justify-center px-5 py-12 sm:px-8">
+          <h1 className="font-display text-[clamp(2rem,4vw,2.8rem)] leading-[1.09] font-bold tracking-[-0.035em]">
+            {title}
+          </h1>
+          {subtitle && <p className="mt-3 leading-relaxed text-ink-soft">{subtitle}</p>}
           <div className="mt-8">{children}</div>
         </div>
       </main>
+    </div>
+  );
+}
+
+export function AuthFormFallback() {
+  return (
+    <div role="status" className="animate-pulse space-y-4">
+      <span className="sr-only">Carregando formulário…</span>
+      <div className="h-12 rounded-lg bg-mist" />
+      <div className="h-12 rounded-lg bg-mist" />
     </div>
   );
 }

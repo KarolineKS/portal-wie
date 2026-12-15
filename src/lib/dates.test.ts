@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   dayKey,
+  formatRelative,
+  dateFormat,
+  normalizeTimeZone,
   monthGrid,
   monthGridRange,
   parseLocalDateTime,
@@ -58,5 +61,38 @@ describe("mês na URL", () => {
   it("avança e volta meses atravessando o ano", () => {
     expect(shiftMonth(2025, 12, 1)).toEqual({ year: 2026, month: 1 });
     expect(shiftMonth(2025, 1, -1)).toEqual({ year: 2024, month: 12 });
+  });
+});
+
+describe("formatRelative", () => {
+  const now = new Date("2026-03-10T15:00:00Z");
+  const ago = (ms: number) => new Date(now.getTime() - ms);
+
+  it("diz agora, minutos, horas e dias", () => {
+    expect(formatRelative(ago(10_000), now)).toBe("agora");
+    expect(formatRelative(ago(5 * 60_000), now)).toBe("há 5 minutos");
+    expect(formatRelative(ago(3 * 3_600_000), now)).toBe("há 3 horas");
+    expect(formatRelative(ago(24 * 3_600_000), now)).toBe("ontem");
+  });
+
+  it("mostra a data depois de uma semana", () => {
+    expect(formatRelative(ago(10 * 86_400_000), now)).toMatch(/fev/);
+  });
+});
+
+describe("normalizeTimeZone", () => {
+  it("aceita fusos IANA e cai no da organização se for inválido", () => {
+    expect(normalizeTimeZone("America/Rio_Branco")).toBe("America/Rio_Branco");
+    expect(normalizeTimeZone("Marte/Olympus")).toBe("America/Sao_Paulo");
+    expect(normalizeTimeZone(undefined)).toBe("America/Sao_Paulo");
+  });
+});
+
+describe("dateFormat", () => {
+  it("muda o dia no calendário conforme o fuso", () => {
+    // 01:30 UTC do dia 11 ainda é dia 10 no Brasil.
+    const d = new Date("2026-03-11T01:30:00Z");
+    expect(dateFormat("America/Sao_Paulo").dayKey(d)).toBe("2026-03-10");
+    expect(dateFormat("Europe/Lisbon").dayKey(d)).toBe("2026-03-11");
   });
 });
