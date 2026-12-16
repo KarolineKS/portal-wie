@@ -12,5 +12,6 @@ Cada arquivo registra uma decisão de arquitetura: o contexto, o que foi decidid
 | [0006](0006-gitflow-conventional-commits.md)    | Gitflow e Conventional Commits                  | Aceita                                     |
 | [0007](0007-rls-sem-policies.md)                | RLS ligado sem policies no Supabase             | Aceita                                     |
 | [0008](0008-pnpm.md)                            | pnpm como gerenciador de pacotes                | Aceita                                     |
+| [0009](0009-fuso-de-cada-pessoa.md)             | Horários no fuso de cada pessoa                 | Aceita                                     |
 
 Para uma nova, copie [template.md](template.md) com o próximo número.

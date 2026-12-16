@@ -75,7 +75,7 @@ O projeto usa Cache Components e Partial Prefetching do Next 16. A casca de cada
 
 ## Datas
 
-Tudo é gravado em UTC (`timestamp with time zone`). O que a usuária vê e digita está no fuso `America/Sao_Paulo`. A conversão fica só em `src/lib/dates.ts`, testada inclusive na virada de dia.
+Tudo é gravado em UTC (`timestamp with time zone`). O que cada pessoa vê e digita está no fuso do navegador dela, lido do cookie `wie_tz` ([ADR 0009](adr/0009-fuso-de-cada-pessoa.md)); sem cookie, vale `America/Sao_Paulo`. A conversão fica em `src/lib/dates.ts` e `src/lib/timezone.ts`, testada inclusive na virada de dia.
 
 ## Arquivos
 

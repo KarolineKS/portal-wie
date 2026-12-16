@@ -1,5 +1,6 @@
 import "server-only";
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { participantCondition } from "@/features/members/participant-query";
 import { getDb } from "@/db";
 import { pointEntries, users } from "@/db/schema";
 
@@ -27,7 +28,7 @@ export async function getPointHistory(userId: string, limit = 20) {
     .limit(limit);
 }
 
-/** Ranking das participantes (administradoras ficam de fora). */
+/** Ranking das participantes da turma. Contas bloqueadas saem da lista. */
 export async function getRanking(limit = 100) {
   return getDb()
     .select({
@@ -39,7 +40,7 @@ export async function getRanking(limit = 100) {
     })
     .from(users)
     .leftJoin(pointEntries, eq(pointEntries.userId, users.id))
-    .where(eq(users.role, "member"))
+    .where(and(participantCondition, isNull(users.blockedAt)))
     .groupBy(users.id)
     .orderBy(desc(pointsTotal), users.name)
     .limit(limit);

@@ -1,6 +1,7 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { and, eq } from "drizzle-orm";
+import { participantCondition } from "@/features/members/participant-query";
 import { getDb } from "@/db";
 import { issuedCertificates, users } from "@/db/schema";
 import { generateCode } from "./rules";
@@ -11,9 +12,9 @@ export async function issueCertificate(certificateId: string, userId: string, ma
   const [user] = await db
     .select({ name: users.name })
     .from(users)
-    .where(eq(users.id, userId))
+    .where(and(eq(users.id, userId), participantCondition))
     .limit(1);
-  if (!user) throw new Error("Usuária não encontrada.");
+  if (!user) throw new Error("Esta conta precisa participar da turma para receber o certificado.");
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const [row] = await db

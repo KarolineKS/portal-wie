@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, eq, isNotNull, or } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 
@@ -32,17 +32,20 @@ export async function getOwnProfile(id: string) {
   return row!;
 }
 
-/** Diretório da comunidade: quem preencheu pelo menos um link. */
+/** Diretório da comunidade: quem preencheu pelo menos um link e não está bloqueada. */
 export async function listDirectory() {
   return getDb()
     .select(publicProfile)
     .from(users)
     .where(
-      or(
-        isNotNull(users.linkedinUrl),
-        isNotNull(users.lattesUrl),
-        isNotNull(users.githubUrl),
-        isNotNull(users.websiteUrl),
+      and(
+        isNull(users.blockedAt),
+        or(
+          isNotNull(users.linkedinUrl),
+          isNotNull(users.lattesUrl),
+          isNotNull(users.githubUrl),
+          isNotNull(users.websiteUrl),
+        ),
       ),
     )
     .orderBy(asc(users.name));

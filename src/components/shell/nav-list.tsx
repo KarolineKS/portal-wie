@@ -50,7 +50,7 @@ function isActive(pathname: string | null, item: NavItem) {
 
 function List({ items, pathname }: { items: NavItem[]; pathname: string | null }) {
   return (
-    <ul className="flex flex-col gap-0.5">
+    <ul className="flex flex-col gap-1">
       {items.map((item) => {
         const Icon = ICONS[item.icon];
         const active = isActive(pathname, item);
@@ -60,17 +60,17 @@ function List({ items, pathname }: { items: NavItem[]; pathname: string | null }
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                "group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 active
-                  ? "bg-white/12 text-white"
-                  : "text-white/65 hover:bg-white/6 hover:text-white",
+                  ? "bg-violet/10 font-semibold text-violet-strong"
+                  : "text-ink-soft hover:bg-ink/5 hover:text-ink",
               )}
             >
               <Icon
                 aria-hidden
                 className={cn(
                   "size-[18px] shrink-0",
-                  active ? "text-gold" : "text-white/50 group-hover:text-white/80",
+                  active ? "text-violet" : "text-ink-faint group-hover:text-ink-soft",
                 )}
               />
               {item.label}

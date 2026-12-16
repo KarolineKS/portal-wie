@@ -2,6 +2,7 @@
 
 import { useActionState, useRef } from "react";
 import { Field, FormMessage, inputClass } from "@/components/ui/form";
+import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { type ActionState, fieldDefault, initialActionState } from "@/lib/action-state";
 import { createRaffle } from "../admin-actions";
@@ -64,20 +65,16 @@ export function RaffleForm({ events }: { events: { id: string; title: string }[]
         />
       </div>
       <Field label="Só quem esteve no evento (opcional)" name="eventId" errors={e.eventId}>
-        <select
+        <Select
           id="eventId"
           name="eventId"
           key={fieldDefault(state, "eventId") ?? ""}
           defaultValue={fieldDefault(state, "eventId", "")}
-          className={inputClass}
-        >
-          <option value="">Qualquer participante</option>
-          {events.map((ev) => (
-            <option key={ev.id} value={ev.id}>
-              {ev.title}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: "", label: "Qualquer participante" },
+            ...events.map((ev) => ({ value: ev.id, label: ev.title })),
+          ]}
+        />
       </Field>
       <SubmitButton className="self-start">Criar sorteio</SubmitButton>
     </form>

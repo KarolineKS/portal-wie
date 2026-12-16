@@ -67,6 +67,7 @@ export async function listFeaturedSpeakers(limit = 12) {
     .selectDistinct(speakerFields)
     .from(eventSpeakers)
     .innerJoin(users, eq(users.id, eventSpeakers.userId))
+    .innerJoin(events, and(eq(events.id, eventSpeakers.eventId), eq(events.status, "published")))
     .orderBy(asc(users.name))
     .limit(limit);
 }
@@ -81,6 +82,7 @@ export async function listTalksForSpeaker(userId: string) {
       startsAt: events.startsAt,
       endsAt: events.endsAt,
       points: events.points,
+      status: events.status,
     })
     .from(eventSpeakers)
     .innerJoin(events, eq(events.id, eventSpeakers.eventId))

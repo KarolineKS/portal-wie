@@ -27,7 +27,7 @@ function Frame({
   children: React.ReactNode;
 }) {
   return (
-    <figure className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+    <figure className="overflow-hidden rounded-(--radius-card) border border-line bg-white">
       {children}
       <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-sm">
         <span className="flex flex-1 items-center gap-2 font-semibold">

@@ -31,11 +31,11 @@ export const memberNav: NavItem[] = [
 ];
 
 export const adminNav: NavItem[] = [
-  { href: "/admin", label: "Visão geral", icon: "admin", exact: true },
+  { href: "/admin", label: "Início", icon: "admin", exact: true },
   { href: "/admin/eventos", label: "Eventos e aulas", icon: "agenda" },
   { href: "/admin/atividades", label: "Atividades e entregas", icon: "tasks" },
   { href: "/admin/materiais", label: "Documentos gerais", icon: "docs" },
   { href: "/admin/sorteios", label: "Sorteios", icon: "raffle" },
   { href: "/admin/certificados", label: "Certificados", icon: "award" },
-  { href: "/admin/membros", label: "Participantes e pontos", icon: "members" },
+  { href: "/admin/membros", label: "Equipe e participantes", icon: "members" },
 ];

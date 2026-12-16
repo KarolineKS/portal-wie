@@ -11,7 +11,7 @@ Portal do IEEE Women in Engineering. A organização publica os eventos e os mat
 - **Palestrantes**: a admin dá o papel de palestrante e escolhe quem palestra em cada aula. A palestrante tem sua área, publica slides e gravação das próprias palestras e responde às perguntas das participantes. Ela aparece com foto no site do evento.
 - **Certificados**: a admin define as aulas que contam, o mínimo de presenças e a carga horária, e libera quando quiser. Quem cumpre o mínimo baixa o PDF, com a identidade do evento e um código que qualquer pessoa confere em `/certificado/<código>`.
 - **Comunidade**: feed com insights, oportunidades, dúvidas e troca de LinkedIn, com comentários. Tem também uma lista de quem colocou o LinkedIn no perfil.
-- **Sorteios**: a admin cria o sorteio (prêmio, número de ganhadoras, pontuação mínima, presença obrigatória num evento) e sorteia pelo portal. O resultado fica público para as participantes. Administradoras não concorrem.
+- **Sorteios**: a admin cria o sorteio (prêmio, número de ganhadoras, pontuação mínima, presença obrigatória num evento) e sorteia pelo portal. O resultado fica público para as participantes. Administradoras também concorrem quando cadastradas como participantes da turma.
 
 ## Stack
 
@@ -30,7 +30,20 @@ pnpm db:seed                  # cria a admin definida em SEED_ADMIN_* no .env
 pnpm dev
 ```
 
-Acesse http://localhost:3000, entre com o e-mail e a senha de `SEED_ADMIN_*` e clique em **Admin** no topo. As participantes criam a própria conta em `/cadastro`. Para dar acesso de admin a outra pessoa, use **Admin → Participantes → Tornar admin**.
+Acesse http://localhost:3000, entre com o e-mail e a senha de `SEED_ADMIN_*` e clique em **Admin** no topo. As participantes criam a própria conta em `/cadastro`. Para criar outras admins, use **Admin → Equipe e participantes → Equipe**.
+
+### Primeira admin
+
+`pnpm db:seed` cria ou promove uma administradora direto no banco do `.env`:
+
+```bash
+pnpm db:seed                                          # usa SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD e SEED_ADMIN_NAME
+pnpm db:seed --email ana@exemplo.com --nome "Ana"     # conta nova: gera e mostra uma senha provisória
+pnpm db:seed --email ana@exemplo.com --participante   # admin e participante da turma
+pnpm db:seed --email ana@exemplo.com --somente-admin  # só admin
+```
+
+Se o e-mail já tem conta, ela vira admin, é desbloqueada e a senha não muda. Sem `--participante` ou `--somente-admin`, quem já participava da turma continua participando. As próximas admins podem ser criadas no painel, onde também dá para trocar entre somente admin e admin e participante.
 
 ## Scripts
 
@@ -45,7 +58,7 @@ Acesse http://localhost:3000, entre com o e-mail e a senha de `SEED_ADMIN_*` e c
 | `pnpm db:generate` | Gera migration a partir de `src/db/schema.ts` |
 | `pnpm db:migrate`  | Aplica as migrations                          |
 | `pnpm db:studio`   | Abre o Drizzle Studio para ver o banco        |
-| `pnpm db:seed`     | Cria ou promove a primeira admin              |
+| `pnpm db:seed`     | Cria ou promove uma admin                     |
 
 ## Estrutura
 
@@ -80,13 +93,21 @@ Nome, chamada, público-alvo, link do grupo de WhatsApp e Instagram ficam em `sr
 
 Precisa de um Postgres e das variáveis do `.env.example`. Rode `pnpm db:migrate` contra o banco de produção antes de subir a versão.
 
+### Vercel
+
+1. Em **Add New → Project**, importe `KarolineKS/portal-wiee`. Use a branch de produção `main`, a raiz do repositório, o preset **Next.js** e Node.js **22.x**. O projeto usa pnpm e o comando de build é `pnpm build`.
+2. Em **Environment Variables**, configure `DATABASE_URL` com o Transaction pooler do Supabase e `SESSION_SECRET` com um segredo estável de pelo menos 32 caracteres. Para gerar um segredo, use `openssl rand -base64 32`. Configure um banco separado para previews que precisem de dados.
+3. Aplique as migrations pendentes uma vez com `pnpm db:migrate` em um ambiente com `DIRECT_URL` apontando para o Session pooler de produção. Depois do deploy, confira a home, o login e a agenda no domínio publicado.
+
+O armazenamento atual de fotos, entregas e anexos usa o disco do servidor. Para abrir esses recursos na Vercel, é preciso conectar armazenamento privado de objetos e adaptar o envio de arquivos grandes. Materiais cadastrados por link externo já funcionam sem disco.
+
 ### Supabase
 
 1. Crie o projeto em supabase.com, de preferência na região São Paulo (`sa-east-1`).
 2. Em **Connect**, copie as duas URLs para o `.env`, trocando `[YOUR-PASSWORD]` pela senha do banco e terminando com `?sslmode=require`:
    - `DATABASE_URL`: **Transaction pooler**, porta 6543. É a que o portal usa.
-   - `DIRECT_URL`: **Session pooler** ou conexão direta, porta 5432. É a que as migrations usam.
-3. Rode `pnpm db:migrate` e `pnpm db:seed`.
+   - `DIRECT_URL`: **Session pooler**, porta 5432. É a que as migrations usam. Evite a conexão direta (`db.<ref>.supabase.co`): ela só tem IPv6 e falha em redes sem IPv6 (`EHOSTUNREACH`).
+3. Rode `pnpm db:migrate` e crie a primeira admin com `pnpm db:seed` ([Primeira admin](#primeira-admin)).
 
 O portal acessa o banco direto pelo servidor e não usa a API REST do Supabase. A migration `0004_enable_rls` liga o RLS em todas as tabelas sem nenhuma policy, então a API pública não lê nem grava nada, nem com a chave `anon`. O portal continua funcionando porque conecta como dono das tabelas.
 

@@ -1,0 +1,204 @@
+/*
+ * Login e cadastro. À esquerda, a noite da home com a nebulosa numa ocular;
+ * à direita, o formulário no papel. No celular, a noite vira uma faixa no topo.
+ */
+.access-screen {
+  --night: #151318;
+  --paper: #faf9f5;
+  --carbon: #211d26;
+  --rule-night: #4d444e;
+  --focus-night: #f6d59e;
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+  background: var(--paper);
+  color: var(--carbon);
+}
+/* A noite ocupa a coluna inteira, mesmo quando o formulário é mais alto que a tela. */
+.access-screen::before {
+  content: "";
+  grid-area: 1 / 1;
+  background: var(--night);
+}
+
+/* O cabeçalho passa por cima das duas colunas: logo na noite, link de volta no papel. */
+.access-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem clamp(1.5rem, 3vw, 2.75rem);
+  pointer-events: none;
+}
+.access-header > * {
+  pointer-events: auto;
+}
+.access-header > :first-child:focus-visible {
+  outline-color: var(--focus-night);
+}
+.access-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #4a4250;
+}
+.access-back:hover {
+  color: var(--carbon);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.access-plate {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100dvh;
+  min-height: 34rem;
+  display: grid;
+  place-items: center;
+  padding: 6rem clamp(2rem, 4vw, 4rem) 2.5rem;
+  background: var(--night);
+  color: #faf7ff;
+}
+.access-plate :focus-visible {
+  outline-color: var(--focus-night);
+}
+
+.eyepiece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.9rem;
+  width: min(100%, 30rem, 60dvh);
+}
+/* Dois aros finos em volta da lente, como o tubo de uma ocular. */
+.eyepiece-lens {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 50%;
+  background: #0c0a0d;
+  box-shadow:
+    0 0 0 1px var(--rule-night),
+    0 0 0 0.7rem var(--night),
+    0 0 0 calc(0.7rem + 1px) #332d37;
+}
+.eyepiece-lens img {
+  object-fit: cover;
+  object-position: 51% 49%;
+}
+.eyepiece-caption {
+  width: 100%;
+}
+
+.access-paper {
+  grid-area: 1 / 2;
+  display: grid;
+  align-items: center;
+  min-height: 100dvh;
+  padding: 7rem clamp(1.5rem, 5vw, 5rem) 4rem;
+}
+.access-form {
+  width: min(100%, 26rem);
+  margin-inline: auto;
+}
+.access-form h1 {
+  font:
+    600 clamp(2.75rem, 3.8vw, 3.6rem) / 0.98 var(--academy-heading),
+    sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--carbon);
+  text-wrap: balance;
+}
+.access-subtitle {
+  margin-top: 0.75rem;
+  color: #5b5363;
+  line-height: 1.55;
+}
+.access-form form,
+.access-form > [role="status"] {
+  margin-top: 2rem;
+}
+.access-form input:not([type="radio"]):not([type="hidden"]) {
+  min-height: 3.1rem;
+}
+.access-form button[type="submit"] {
+  min-height: 3.1rem;
+  border-radius: 999px;
+}
+
+@media (max-width: 56.24rem) {
+  .access-screen {
+    display: block;
+  }
+  .access-screen::before {
+    display: none;
+  }
+  .access-header {
+    position: static;
+    padding: 1rem 1.25rem 0.5rem;
+    background: var(--night);
+  }
+  .access-header :focus-visible {
+    outline-color: var(--focus-night);
+  }
+  .access-back {
+    color: #e1d7ed;
+  }
+  .access-back:hover {
+    color: white;
+  }
+  .access-plate {
+    position: static;
+    height: auto;
+    min-height: 0;
+    place-items: stretch;
+    padding: 1rem 1.25rem 1.5rem;
+  }
+  .eyepiece {
+    flex-direction: row;
+    gap: 1.25rem;
+    width: 100%;
+  }
+  .eyepiece-lens {
+    flex: none;
+    width: 5.75rem;
+    box-shadow:
+      0 0 0 1px var(--rule-night),
+      0 0 0 0.35rem var(--night),
+      0 0 0 calc(0.35rem + 1px) #332d37;
+  }
+  .eyepiece-caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0;
+    border-top: 0;
+  }
+  .access-paper {
+    min-height: 0;
+    align-items: start;
+    padding: 2.25rem 1.25rem 3rem;
+  }
+  .access-form form,
+  .access-form > [role="status"] {
+    margin-top: 1.6rem;
+  }
+}
+
+/* Em telas bem estreitas, o link de volta fica só com "Voltar". */
+@media (max-width: 24.9rem) {
+  .access-back-detail {
+    display: none;
+  }
+}

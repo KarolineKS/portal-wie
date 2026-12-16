@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Card, PageHeader } from "@/components/ui/layout";
 import { listAttendedEventIds } from "@/features/events/queries";
 import { getUserPoints } from "@/features/points/queries";
+import { PasswordForm } from "@/features/auth/password-form";
 import { AvatarForm } from "@/features/profile/components/avatar-form";
 import { ProfileCard } from "@/features/profile/components/profile-card";
 import { ProfileForm } from "@/features/profile/profile-form";
@@ -22,7 +23,6 @@ export default async function ProfilePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Conta"
         title="Meu perfil"
         description="Seu cartão aparece na comunidade. Os links ajudam as outras participantes a te encontrar."
       />
@@ -41,9 +41,18 @@ export default async function ProfilePage() {
             Ver como as outras veem
           </Link>
         </div>
-        <Card className="p-6">
-          <ProfileForm profile={profile} />
-        </Card>
+        <div className="space-y-6">
+          <Card className="p-6">
+            <ProfileForm profile={profile} />
+          </Card>
+          <Card className="p-6">
+            <h2 className="font-semibold">Senha</h2>
+            <p className="mt-0.5 mb-4 text-sm text-ink-soft">
+              Recebeu uma senha provisória da organização? Troque por uma sua.
+            </p>
+            <PasswordForm />
+          </Card>
+        </div>
       </div>
     </>
   );

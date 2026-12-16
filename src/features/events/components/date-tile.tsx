@@ -1,12 +1,8 @@
 import { cn } from "@/components/ui/cn";
-import { APP_TIMEZONE } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 
-const day = new Intl.DateTimeFormat("pt-BR", { timeZone: APP_TIMEZONE, day: "2-digit" });
-const month = new Intl.DateTimeFormat("pt-BR", { timeZone: APP_TIMEZONE, month: "short" });
-const weekday = new Intl.DateTimeFormat("pt-BR", { timeZone: APP_TIMEZONE, weekday: "short" });
-
-/** Bloco de data no estilo de calendário (Sympla, Even3). */
-export function DateTile({
+/** Data compacta: mês em cima, dia embaixo. Uma única borda, sem faixa colorida. */
+export async function DateTile({
   date,
   tone = "light",
   className,
@@ -15,33 +11,24 @@ export function DateTile({
   tone?: "light" | "dark";
   className?: string;
 }) {
+  const df = await getDateFormat();
   return (
     <div
       className={cn(
-        "flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-2xl text-center",
-        tone === "light" ? "bg-white ring-1 ring-line" : "bg-white/10 ring-1 ring-white/15",
+        "flex w-14 shrink-0 flex-col items-center rounded-lg border py-1.5 text-center",
+        tone === "light" ? "border-violet/15 bg-violet/5" : "border-white/20",
         className,
       )}
     >
       <span
         className={cn(
-          "w-full py-1 font-mono text-[10px] font-semibold tracking-wider uppercase",
-          tone === "light" ? "bg-violet text-white" : "bg-gold text-night",
+          "text-[11px] font-medium uppercase",
+          tone === "light" ? "text-violet" : "text-white/70",
         )}
       >
-        {month.format(date).replace(".", "")}
+        {df.monthShort(date)}
       </span>
-      <span className="pt-1 font-display text-2xl leading-none font-extrabold">
-        {day.format(date)}
-      </span>
-      <span
-        className={cn(
-          "pb-1.5 text-[11px] capitalize",
-          tone === "light" ? "text-ink-soft" : "text-white/60",
-        )}
-      >
-        {weekday.format(date).replace(".", "")}
-      </span>
+      <span className="tabular text-2xl leading-tight font-semibold">{df.day(date)}</span>
     </div>
   );
 }

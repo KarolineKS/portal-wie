@@ -19,8 +19,8 @@ export function EventSpeakersForm({
   if (!candidates.length) {
     return (
       <p className="text-sm text-ink-soft">
-        Ninguém tem o papel de palestrante ainda. Em <strong>Participantes e pontos</strong>, mude o
-        papel da pessoa para “Palestrante”.
+        Ninguém tem o papel de palestrante ainda. Em <strong>Equipe e participantes</strong>,
+        adicione a pessoa à equipe como “Palestrante”.
       </p>
     );
   }

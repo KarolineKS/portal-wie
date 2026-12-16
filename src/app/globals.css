@@ -1,40 +1,37 @@
 @import "tailwindcss";
 
+/*
+ * Sistema visual do portal.
+ * Superfície clara e contida; a cor da marca aparece em ações, seleção e no logo.
+ * O gradiente do logo fica restrito à própria marca, não a botões, textos ou fundos.
+ */
 @theme {
-  --color-ink: #1b1e5c;
-  --color-ink-soft: #4a4d7f;
+  --color-ink: #211b31;
+  --color-ink-soft: #565263;
+  --color-ink-faint: #696374;
   --color-iris: #3d63dd;
-  --color-violet: #5b3fc4;
+  --color-violet: #5d40b4;
+  --color-violet-strong: #4a31a8;
   --color-orchid: #b436c9;
-  --color-gold: #d6a73a;
-  --color-night: #0b0c2a;
-  --color-night-2: #15174d;
-  --color-mist: #f5f4fb;
-  --color-line: #e6e3f2;
+  --color-gold: #c9952b;
+  --color-night: #201931;
+  --color-canvas: #faf9f7;
+  --color-mist: #f1eef5;
+  --color-panel: #f6f3f8;
+  --color-line: #e1dce5;
+  --color-line-strong: #c5becd;
   --color-danger: #c2334d;
-  --color-success: #2f8a5b;
+  --color-success: #246f48;
 
-  --shadow-soft: 0 1px 2px rgb(27 30 92 / 0.04), 0 6px 20px -8px rgb(27 30 92 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(27 30 92 / 0.04), 0 18px 40px -16px rgb(61 40 160 / 0.28);
-  --shadow-glow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 80px -20px rgb(91 63 196 / 0.55);
+  --shadow-soft: 0 1px 2px rgb(23 24 61 / 0.05);
+  --shadow-lift: 0 4px 12px -2px rgb(23 24 61 / 0.1);
+  --shadow-pop: 0 12px 32px -8px rgb(23 24 61 / 0.18);
 
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-float: float 7s ease-in-out infinite;
+  --radius-card: 14px;
 
   --font-sans: var(--font-body);
   --font-display: var(--font-display-face);
   --font-mono: var(--font-mono-face);
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes float {
-  50% {
-    transform: translateY(-10px);
-  }
 }
 
 @layer base {
@@ -42,8 +39,12 @@
     color-scheme: light;
   }
   body {
-    @apply bg-mist font-sans text-ink antialiased;
-    font-feature-settings: "ss01", "cv11";
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
   }
   h1,
   h2,
@@ -54,27 +55,18 @@
     text-wrap: pretty;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-iris;
+    @apply outline-2 outline-offset-2 outline-violet;
   }
   ::selection {
-    @apply bg-orchid/20;
+    @apply bg-violet/15;
   }
-}
-
-/* Traço de circuito: a linha com terminais do logo, usada na agenda. */
-@utility circuit-line {
-  background-image: linear-gradient(to bottom, var(--color-iris), var(--color-orchid));
-}
-
-@utility brand-gradient-text {
-  background-image: linear-gradient(
-    90deg,
-    var(--color-iris),
-    var(--color-violet) 50%,
-    var(--color-orchid)
-  );
-  background-clip: text;
-  color: transparent;
+  input,
+  textarea {
+    caret-color: var(--color-violet);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -86,37 +78,85 @@
   }
 }
 
-/* Faixa com o gradiente do logo e a textura de pixels da íris. */
-@utility brand-band {
-  background:
-    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.2) 1.5px, transparent 0) 0 0 / 14px 14px,
-    linear-gradient(120deg, var(--color-iris), var(--color-violet) 50%, var(--color-orchid));
+/*
+ * Caixa de detecção: cantos marcados, como num detector de objetos.
+ * É o motivo visual da home (o mesmo do laboratório) e aparece ao passar o mouse
+ * ou focar um item da programação ou uma palestrante.
+ */
+@utility detect {
+  position: relative;
+  &::before {
+    --c: var(--color-violet);
+    --l: 14px;
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 160ms ease,
+      inset 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--l) 2px no-repeat,
+      linear-gradient(var(--c), var(--c)) top left / 2px var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / var(--l) 2px no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / 2px var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / var(--l) 2px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / 2px var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / var(--l) 2px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / 2px var(--l) no-repeat;
+  }
+  &:hover::before,
+  &:focus-within::before {
+    opacity: 1;
+    inset: -10px;
+  }
 }
 
-/* Grade de pixels da íris do logo, usada como textura nos fundos escuros. */
-@utility pixel-grid {
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    rgb(255 255 255 / 0.09) 1.2px,
-    transparent 0
-  );
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse at 70% 30%, black, transparent 70%);
+.editorial-accent {
+  color: var(--color-violet);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 1.12em;
 }
 
-/* Traços de circuito do logo, bem leves, para fundos claros. */
-@utility circuit-bg {
+/* O controle nativo ocupa a imagem inteira e também responde às setas do teclado. */
+.image-divider {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.image-divider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 1px;
+  background: transparent;
+}
+.image-divider::-moz-range-thumb {
+  width: 1px;
+  height: 1px;
+  border: 0;
+  background: transparent;
+}
+.image-divider:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -4px;
+}
+
+.academy-masthead {
+  background-color: var(--color-night);
   background-image:
-    linear-gradient(to right, rgb(91 63 196 / 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(91 63 196 / 0.06) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+    linear-gradient(90deg, var(--color-night) 20%, rgb(32 25 49 / 88%) 60%, rgb(32 25 49 / 48%)),
+    url("/site/iris.webp");
+  background-size: cover;
+  background-position: center;
 }
-
-/* Borda em gradiente para cartões de destaque. */
-@utility gradient-border {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(white, white) padding-box,
-    linear-gradient(135deg, rgb(61 99 221 / 0.45), rgb(180 54 201 / 0.45)) border-box;
+body:has(#menu-mobile[open]) {
+  overflow: hidden;
 }

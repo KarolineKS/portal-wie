@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, count, desc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
+import { participantCondition } from "@/features/members/participant-query";
 import { getDb } from "@/db";
 import {
   attendances,
@@ -122,7 +123,7 @@ export async function listCertificateParticipants(certificateId: string) {
         eq(issuedCertificates.certificateId, certificateId),
       ),
     )
-    .where(eq(users.role, "member"))
+    .where(participantCondition)
     .orderBy(sql`coalesce(${attended.n}, 0) desc`, asc(users.name));
 }
 

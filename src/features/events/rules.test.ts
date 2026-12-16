@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   eventPhase,
   generateCheckinCode,
+  checkinWindow,
   googleCalendarUrl,
   isCheckinOpen,
   normalizeCode,
@@ -46,5 +47,13 @@ describe("googleCalendarUrl", () => {
     const url = new URL(googleCalendarUrl({ title: "Aula", ...event }));
     expect(url.searchParams.get("dates")).toBe("20250510T220000Z/20250511T000000Z");
     expect(url.searchParams.get("text")).toBe("Aula");
+  });
+});
+
+describe("checkinWindow", () => {
+  it("abre 30 min antes e fecha 24 h depois do fim", () => {
+    const w = checkinWindow(event);
+    expect(w.opensAt.toISOString()).toBe("2025-05-10T21:30:00.000Z");
+    expect(w.closesAt.toISOString()).toBe("2025-05-12T00:00:00.000Z");
   });
 });

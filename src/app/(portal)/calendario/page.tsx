@@ -7,46 +7,43 @@ import { EventList } from "@/features/events/components/event-card";
 import { listEventsBetween } from "@/features/events/queries";
 import { requireUser } from "@/lib/dal";
 import {
-  currentYearMonth,
-  dayKey,
   formatMonthTitle,
-  formatTime,
   formatYearMonth,
   monthGrid,
-  monthGridRange,
   parseYearMonth,
   shiftMonth,
 } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 
 export const metadata: Metadata = { title: "Calendário" };
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 export default async function CalendarPage({ searchParams }: PageProps<"/calendario">) {
+  const df = await getDateFormat();
   await requireUser();
   const { mes } = await searchParams;
   const now = new Date();
   const { year, month } =
-    parseYearMonth(typeof mes === "string" ? mes : null) ?? currentYearMonth(now);
+    parseYearMonth(typeof mes === "string" ? mes : null) ?? df.currentYearMonth(now);
 
-  const { start, end } = monthGridRange(year, month);
+  const { start, end } = df.monthGridRange(year, month);
   const events = await listEventsBetween(start, end);
   const byDay = new Map<string, typeof events>();
   for (const event of events) {
-    const key = dayKey(event.startsAt);
+    const key = df.dayKey(event.startsAt);
     byDay.set(key, [...(byDay.get(key) ?? []), event]);
   }
 
   const prev = shiftMonth(year, month, -1);
   const next = shiftMonth(year, month, 1);
-  const today = dayKey(now);
+  const today = df.dayKey(now);
   const monthPrefix = formatYearMonth(year, month);
-  const monthEvents = events.filter((e) => dayKey(e.startsAt).startsWith(monthPrefix));
+  const monthEvents = events.filter((e) => df.dayKey(e.startsAt).startsWith(monthPrefix));
 
   return (
     <>
       <PageHeader
-        eyebrow="Calendário"
         title={formatMonthTitle(year, month)}
         actions={
           <>
@@ -71,12 +68,12 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         }
       />
 
-      <div className="hidden overflow-hidden rounded-3xl border border-line bg-line shadow-xs md:block">
+      <div className="hidden overflow-hidden rounded-(--radius-card) border border-line bg-line shadow-xs md:block">
         <div className="grid grid-cols-7 gap-px">
           {WEEKDAYS.map((d) => (
             <div
               key={d}
-              className="bg-mist px-2 py-2 text-center font-mono text-xs text-ink-soft uppercase"
+              className="tabular bg-mist px-2 py-2 text-center text-xs text-ink-soft uppercase"
             >
               {d}
             </div>
@@ -93,7 +90,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
               >
                 <span
                   className={cn(
-                    "inline-grid size-7 place-items-center rounded-full font-mono text-sm",
+                    "tabular inline-grid size-7 place-items-center rounded-full text-sm",
                     day.key === today && "bg-violet font-bold text-white",
                   )}
                 >
@@ -106,8 +103,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
                         href={`/eventos/${event.id}`}
                         className="block truncate rounded-lg border-l-2 border-violet bg-violet/8 px-2 py-1 text-xs font-medium text-ink hover:bg-violet hover:text-white"
                       >
-                        <span className="font-mono">{formatTime(event.startsAt)}</span>{" "}
-                        {event.title}
+                        <span className="tabular">{df.time(event.startsAt)}</span> {event.title}
                       </Link>
                     </li>
                   ))}

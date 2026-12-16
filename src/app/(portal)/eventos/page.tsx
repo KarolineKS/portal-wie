@@ -27,7 +27,6 @@ export default async function EventsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Agenda"
         title="Eventos do WIE"
         description="Aulas, oficinas e encontros. Depois que o evento acontece, os slides e a gravação ficam na página dele."
         actions={

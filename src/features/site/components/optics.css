@@ -1,0 +1,477 @@
+.optics {
+  --plate: #16121e;
+  --signal: #ffcf8d;
+  --rule: rgb(250 241 255 / 22%);
+  background: var(--plate);
+  color: #fffaf3;
+}
+.optics-cover {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(30rem, 39vw, 42rem);
+  display: flex;
+  align-items: center;
+}
+.optics-image {
+  --lens-radius: clamp(3rem, 7.4vw, 8rem);
+  position: absolute;
+  inset: 0 0 0 34%;
+  z-index: -1;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 28%);
+}
+.optics-filter,
+.optics-lens-control,
+.studio-layer,
+.studio-probe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.optics-filter {
+  object-fit: cover;
+  clip-path: circle(var(--lens-radius) at var(--lens-x) var(--lens-y));
+}
+.optics-ring {
+  position: absolute;
+  left: var(--lens-x);
+  top: var(--lens-y);
+  width: calc(2 * var(--lens-radius));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid var(--signal);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px rgb(23 17 32 / 25%);
+}
+.optics-ring::before,
+.optics-ring::after,
+.studio-crosshair::before,
+.studio-crosshair::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  background: var(--signal);
+  width: 20px;
+  height: 1px;
+}
+.optics-ring::after,
+.studio-crosshair::after {
+  rotate: 90deg;
+}
+.optics-lens-control,
+.studio-probe {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.optics-lens-control:focus-visible,
+.studio-probe:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: -5px;
+}
+.optics-intro {
+  margin-left: max(1.25rem, calc((100% - 77.5rem) / 2));
+  max-width: min(45%, 36rem);
+  padding-block: 3rem;
+}
+.optics-intro h2 {
+  font:
+    600 clamp(3rem, 5.2vw, 5rem)/1 var(--academy-heading),
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.optics-intro p {
+  margin-top: 1.7rem;
+  max-width: 40ch;
+  color: #e3dce8;
+  line-height: 1.55;
+  font-size: 1.06rem;
+}
+.optics-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin-top: 1.5rem;
+  align-items: center;
+}
+.optics-actions :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.8rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.optics-actions button {
+  background: var(--signal);
+  color: var(--plate);
+  border-radius: 0.4rem;
+  padding: 0.65rem 1.15rem;
+  cursor: pointer;
+}
+.optics-actions button:hover {
+  background: #ffdea9;
+}
+.optics-actions a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.optics-strip {
+  border-block: 1px solid var(--rule);
+}
+.optics-strip-inner {
+  max-width: 80rem;
+  margin: auto;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.1rem;
+}
+.optics-instruction {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.optics-instruction svg {
+  color: var(--signal);
+  flex: none;
+}
+.optics-instruction strong,
+.optics-instruction span {
+  display: block;
+}
+.optics-instruction strong {
+  font-weight: 600;
+}
+.optics-instruction span {
+  font-size: 0.84rem;
+  color: #c5bece;
+}
+.optics-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.optics-presets button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  min-height: 2.8rem;
+}
+.optics-presets button:hover,
+.optics-presets button[aria-pressed="true"] {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+.optics-thumb {
+  width: 2.75rem;
+  height: 1.9rem;
+  object-fit: cover;
+}
+.optics-dialog {
+  background: #201c27;
+  color: #fffaf3;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(70rem, 95vw);
+  max-height: 92dvh;
+  border: 1px solid var(--rule);
+  border-radius: 0.8rem;
+  overscroll-behavior: contain;
+}
+.optics-dialog::backdrop {
+  background: rgb(11 8 18 / 86%);
+}
+body:has(.optics-dialog[open]) {
+  overflow: hidden;
+}
+.studio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+.studio-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.studio-header h2 svg {
+  color: var(--signal);
+}
+.studio-header button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  cursor: pointer;
+}
+.studio-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+}
+.studio-view {
+  min-width: 0;
+  background: #100e15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 1.25rem;
+  gap: 0.8rem;
+}
+.studio-sample {
+  flex: none;
+  width: min(100%, var(--sample-width));
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+}
+.studio-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: white;
+}
+.studio-divider svg {
+  background: white;
+  color: #18121e;
+  border-radius: 50%;
+  padding: 6px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+.studio-crosshair {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  translate: -50% -50%;
+  border: 1px solid var(--signal);
+  box-shadow: 0 0 0 1px #16121e;
+}
+.studio-readout {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: #d5cdda;
+}
+.studio-readout span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-readout code {
+  white-space: nowrap;
+}
+.studio-tools {
+  min-width: 0;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+.studio-mode {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+.studio-mode button {
+  padding: 0.55rem 0.65rem;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.studio-mode button[aria-pressed="true"] {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+.studio-tools h3 {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.studio-tools p {
+  font-size: 0.9rem;
+  color: #d3cbd9;
+  line-height: 1.5;
+  margin-top: 0.65rem;
+}
+.studio-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+  margin: 0.55rem 0;
+}
+.studio-filters label {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  font-size: 0.88rem;
+}
+.studio-filters input {
+  accent-color: var(--signal);
+}
+.studio-formula {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--signal);
+}
+.studio-color {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+.studio-color i {
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 1px solid var(--rule);
+}
+.studio-color code {
+  display: block;
+  font-size: 0.8rem;
+}
+.studio-files {
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+  margin-top: auto;
+}
+.studio-files label,
+.studio-files button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.studio-files label {
+  border: 1px solid var(--rule);
+  border-radius: 0.35rem;
+  min-height: 2.7rem;
+  padding: 0 0.85rem;
+}
+.studio-files label:has(:focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.studio-files input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.studio-files p {
+  font-size: 0.8rem;
+}
+.studio-files button {
+  margin-top: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 799px) {
+  .optics-cover {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .optics-image {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    height: clamp(12rem, 46vw, 19rem);
+    mask-image: linear-gradient(#000 80%, transparent);
+  }
+  .optics-intro {
+    margin: -1.5rem 0 0;
+    max-width: 100%;
+    padding: 0 1.25rem 1.65rem;
+    position: relative;
+    pointer-events: none;
+  }
+  .optics-intro h2 {
+    font-size: clamp(2.65rem, 8.5vw, 4.8rem);
+    line-height: 1.04;
+  }
+  .optics-intro p {
+    margin-top: 0.65rem;
+    font-size: 1rem;
+    max-width: 48ch;
+  }
+  .optics-actions {
+    margin-top: 1rem;
+    pointer-events: auto;
+  }
+  .optics-strip-inner {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .optics-presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .optics-presets button {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.25rem 0.15rem;
+    font-size: 0.72rem;
+  }
+  .optics-thumb {
+    height: 1.5rem;
+    width: 100%;
+  }
+  .studio-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-view {
+    padding: 0.8rem;
+  }
+  .studio-sample {
+    width: min(100%, var(--sample-mobile-width));
+  }
+  .studio-tools {
+    gap: 0.85rem;
+    padding: 1rem;
+  }
+  .studio-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .optics-dialog[open] {
+    animation: studio-open 0.18s ease-out;
+  }
+  @keyframes studio-open {
+    from {
+      opacity: 0.4;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

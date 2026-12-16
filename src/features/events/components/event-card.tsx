@@ -1,7 +1,7 @@
-import { CheckCircle2, ChevronRight, FileText, MapPin, Star } from "lucide-react";
+import { CheckCircle2, ChevronRight, FileText, MapPin } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/layout";
-import { formatTime } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 import type { EventCardData } from "../queries";
 import { eventPhase } from "../rules";
 import { DateTile } from "./date-tile";
@@ -9,22 +9,23 @@ import { DateTile } from "./date-tile";
 export type EventListItem = EventCardData & { materialCount?: number; attended?: boolean };
 
 /** Linha de evento: data à esquerda, título e detalhes, selos de status. */
-export function EventRow({ event, now }: { event: EventListItem; now: Date }) {
+export async function EventRow({ event, now }: { event: EventListItem; now: Date }) {
+  const df = await getDateFormat();
   const phase = eventPhase(event, now);
   return (
     <li>
       <Link
         href={`/eventos/${event.id}`}
-        className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-3 pr-4 shadow-soft transition hover:border-violet/40 hover:shadow-lift"
+        className="group flex items-center gap-4 rounded-(--radius-card) border border-line bg-white p-3 pr-4 transition hover:border-violet/40"
       >
         <DateTile date={event.startsAt} />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-base font-bold group-hover:text-violet sm:text-lg">
+          <p className="line-clamp-2 font-display text-base font-bold group-hover:text-violet sm:text-lg">
             {event.title}
           </p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
             <span>
-              {formatTime(event.startsAt)}–{formatTime(event.endsAt)}
+              {df.time(event.startsAt)}–{df.time(event.endsAt)}
             </span>
             {event.location && (
               <span className="inline-flex items-center gap-1">
@@ -40,11 +41,7 @@ export function EventRow({ event, now }: { event: EventListItem; now: Date }) {
                 <CheckCircle2 className="size-3" aria-hidden /> Presença confirmada
               </Badge>
             )}
-            {event.points > 0 && (
-              <Badge tone="gold">
-                <Star className="size-3 fill-current" aria-hidden /> {event.points} pts
-              </Badge>
-            )}
+            {event.points > 0 && <Badge>{event.points} pts</Badge>}
             {!!event.materialCount && (
               <Badge tone="iris">
                 <FileText className="size-3" aria-hidden /> {event.materialCount}{" "}

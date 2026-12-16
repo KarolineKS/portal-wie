@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, gte, inArray, isNull } from "drizzle-orm";
+import { participantCondition } from "@/features/members/participant-query";
 import { getDb } from "@/db";
 import { attendances, events, pointEntries, raffles, raffleWinners, users } from "@/db/schema";
 import { pointsTotal } from "@/features/points/queries";
@@ -7,7 +8,7 @@ import { pointsTotal } from "@/features/points/queries";
 type Reader = Pick<ReturnType<typeof getDb>, "select">;
 type Criteria = { minPoints: number; eventId: string | null };
 
-/** Participantes (não admins) que cumprem os critérios do sorteio. */
+/** Participantes com acesso ativo que cumprem os critérios do sorteio. */
 export async function listEligibleUserIds(criteria: Criteria, db: Reader = getDb()) {
   const rows = await db
     .select({ id: users.id })
@@ -15,7 +16,8 @@ export async function listEligibleUserIds(criteria: Criteria, db: Reader = getDb
     .leftJoin(pointEntries, eq(pointEntries.userId, users.id))
     .where(
       and(
-        eq(users.role, "member"),
+        participantCondition,
+        isNull(users.blockedAt),
         criteria.eventId
           ? inArray(
               users.id,

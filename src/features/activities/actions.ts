@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { submissions } from "@/db/schema";
 import { type ActionState, formToObject, fromZodError } from "@/lib/action-state";
+import { isParticipant } from "@/features/members/access";
 import { requireUser } from "@/lib/dal";
 import { UploadError, deleteUpload, saveUpload } from "@/lib/storage";
 import { idSchema } from "@/features/events/schemas";
@@ -19,6 +20,7 @@ export async function submitActivity(
   formData: FormData,
 ): Promise<ActionState> {
   const user = await requireUser();
+  if (!isParticipant(user)) return { error: "A entrega é exclusiva para participantes da turma." };
   const activity = await getActivity(idSchema.parse(activityId));
   if (!activity) return { error: "Atividade não encontrada." };
 

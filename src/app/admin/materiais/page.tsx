@@ -16,7 +16,6 @@ export default async function AdminMaterialsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Administração"
         title="Documentos gerais"
         description="Arquivos que não são de uma aula específica: regulamento, edital, guia de boas-vindas…"
       />

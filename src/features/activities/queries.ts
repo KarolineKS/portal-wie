@@ -1,5 +1,6 @@
 import "server-only";
-import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { participantCondition } from "@/features/members/participant-query";
 import { getDb } from "@/db";
 import { activities, events, submissions, users } from "@/db/schema";
 
@@ -47,6 +48,31 @@ export async function getUserSubmission(activityId: string, userId: string) {
   return row ?? null;
 }
 
+/** Atividades de uma aula, com quantas entregas há e quantas esperam correção. */
+export async function listActivitiesForEvent(eventId: string) {
+  const pending = sql<number>`count(*) filter (where ${submissions.status} = 'submitted')::int`;
+  return getDb()
+    .select({ ...activityFields, total: count(submissions.id), pending })
+    .from(activities)
+    .leftJoin(events, eq(events.id, activities.eventId))
+    .leftJoin(submissions, eq(submissions.activityId, activities.id))
+    .where(eq(activities.eventId, eventId))
+    .groupBy(activities.id, events.title)
+    .orderBy(sql`${activities.dueAt} asc nulls last`, desc(activities.createdAt));
+}
+
+/** Entregas esperando correção, por aula. */
+export async function countPendingByEvent(eventIds: string[]) {
+  if (!eventIds.length) return new Map<string, number>();
+  const rows = await getDb()
+    .select({ eventId: activities.eventId, n: count() })
+    .from(submissions)
+    .innerJoin(activities, eq(activities.id, submissions.activityId))
+    .where(and(eq(submissions.status, "submitted"), inArray(activities.eventId, eventIds)))
+    .groupBy(activities.eventId);
+  return new Map(rows.map((r) => [r.eventId!, r.n]));
+}
+
 /* ---------- Admin ---------- */
 
 export async function listActivitiesForAdmin() {
@@ -75,6 +101,7 @@ export async function listSubmissionsForActivity(activityId: string) {
       userId: users.id,
       userName: users.name,
       userEmail: users.email,
+      userAvatar: users.avatarKey,
     })
     .from(submissions)
     .innerJoin(users, eq(users.id, submissions.userId))
@@ -96,6 +123,6 @@ export async function countPendingSubmissions() {
 }
 
 export async function countMembers() {
-  const [row] = await getDb().select({ n: count() }).from(users).where(eq(users.role, "member"));
+  const [row] = await getDb().select({ n: count() }).from(users).where(participantCondition);
   return row?.n ?? 0;
 }

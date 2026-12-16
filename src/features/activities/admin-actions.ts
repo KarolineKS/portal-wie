@@ -6,15 +6,17 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { activities, pointEntries, submissions } from "@/db/schema";
 import { type ActionState, formToObject, fromZodError } from "@/lib/action-state";
-import { requireAdmin } from "@/lib/dal";
+import { requireAdmin, requireUser } from "@/lib/dal";
+import { canReviewActivity } from "@/features/speakers/access";
 import { deleteUpload } from "@/lib/storage";
 import { idSchema } from "@/features/events/schemas";
-import { activitySchema, reviewSchema } from "./schemas";
+import { getTimeZone } from "@/lib/timezone";
+import { activitySchemaIn, reviewSchema } from "./schemas";
 
 export async function createActivity(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const admin = await requireAdmin();
   const values = formToObject(formData);
-  const parsed = activitySchema.safeParse(values);
+  const parsed = activitySchemaIn(await getTimeZone()).safeParse(values);
   if (!parsed.success) return fromZodError(parsed.error, values);
 
   const [created] = await getDb()
@@ -32,7 +34,7 @@ export async function updateActivity(
 ): Promise<ActionState> {
   await requireAdmin();
   const values = formToObject(formData);
-  const parsed = activitySchema.safeParse(values);
+  const parsed = activitySchemaIn(await getTimeZone()).safeParse(values);
   if (!parsed.success) return fromZodError(parsed.error, values);
 
   await getDb()
@@ -57,17 +59,30 @@ export async function deleteActivity(activityId: string) {
   redirect("/admin/atividades");
 }
 
-/** Aprova (e credita os pontos) ou pede ajustes (e retira os pontos, se havia). */
+/**
+ * Aprova (e credita os pontos) ou pede ajustes (e retira os pontos, se havia).
+ * Admin corrige qualquer entrega; palestrante, só as das atividades das aulas dela.
+ */
 export async function reviewSubmission(
   submissionId: string,
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const admin = await requireAdmin();
+  const reviewer = await requireUser();
   const values = formToObject(formData);
   const parsed = reviewSchema.safeParse(values);
   if (!parsed.success) return fromZodError(parsed.error, values);
   const id = idSchema.parse(submissionId);
+
+  const [target] = await getDb()
+    .select({ eventId: activities.eventId })
+    .from(submissions)
+    .innerJoin(activities, eq(activities.id, submissions.activityId))
+    .where(eq(submissions.id, id))
+    .limit(1);
+  if (!target || !(await canReviewActivity(reviewer, target))) {
+    return { error: "Entrega não encontrada." };
+  }
 
   const result = await getDb().transaction(async (tx) => {
     const [row] = await tx
@@ -85,7 +100,7 @@ export async function reviewSubmission(
       .set({
         status: approve ? "approved" : "changes_requested",
         feedback: parsed.data.feedback ?? null,
-        reviewedById: admin.id,
+        reviewedById: reviewer.id,
         reviewedAt: new Date(),
       })
       .where(eq(submissions.id, id));
@@ -98,7 +113,7 @@ export async function reviewSubmission(
           activityId: activity.id,
           amount: activity.points,
           reason: `Atividade: ${activity.title}`,
-          createdById: admin.id,
+          createdById: reviewer.id,
         })
         .onConflictDoNothing();
     }

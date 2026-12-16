@@ -6,19 +6,45 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { claimCertificate } from "@/features/certificates/actions";
 import { listCertificatesForUser } from "@/features/certificates/queries";
 import { certificateStatus } from "@/features/certificates/rules";
+import { isParticipant } from "@/features/members/access";
 import { requireUser } from "@/lib/dal";
-import { formatDate } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 
 export const metadata: Metadata = { title: "Certificados" };
 
 export default async function CertificatesPage() {
+  const df = await getDateFormat();
   const user = await requireUser();
-  const items = await listCertificatesForUser(user.id);
+  const participates = isParticipant(user);
+  const certificates = await listCertificatesForUser(user.id);
+  const items = participates ? certificates : certificates.filter((c) => c.issuedId);
+  if (!participates && !items.length) {
+    return (
+      <>
+        <PageHeader title="Certificados" />
+        <EmptyState
+          title="Sua conta está na equipe de organização"
+          icon={<Award className="size-6" />}
+        >
+          {user.role === "admin" ? (
+            <>
+              Para liberar ou conferir os certificados das participantes, use{" "}
+              <Link href="/admin/certificados" className="font-medium text-violet hover:underline">
+                Administração · Certificados
+              </Link>
+              .
+            </>
+          ) : (
+            "Os certificados são emitidos para as participantes ao fim do treinamento."
+          )}
+        </EmptyState>
+      </>
+    );
+  }
 
   return (
     <>
       <PageHeader
-        eyebrow="Certificados"
         title="Seus certificados"
         description="Quando a organização libera um certificado e você tem as presenças exigidas, é só baixar o PDF."
       />
@@ -40,20 +66,17 @@ export default async function CertificatesPage() {
             return (
               <li
                 key={c.id}
-                className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft"
+                className="overflow-hidden rounded-(--radius-card) border border-line bg-white"
               >
-                <div
-                  className={ready ? "relative p-6 text-white brand-band" : "relative bg-mist p-6"}
-                >
+                <div className="flex items-start gap-3 border-b border-line p-6">
                   <Award
-                    className={ready ? "size-9 text-gold" : "size-9 text-ink-soft/50"}
+                    className={ready ? "mt-1 size-5 text-violet" : "mt-1 size-5 text-ink-faint"}
                     aria-hidden
                   />
-                  <p className="mt-4 font-mono text-[10px] tracking-[0.22em] uppercase opacity-80">
-                    Certificado
-                  </p>
-                  <h2 className="font-display text-2xl font-extrabold">{c.title}</h2>
-                  <p className="mt-1 text-sm opacity-85">{c.workloadHours} horas</p>
+                  <div>
+                    <h2 className="font-display text-xl font-bold">{c.title}</h2>
+                    <p className="mt-0.5 text-sm text-ink-soft">{c.workloadHours} horas</p>
+                  </div>
                 </div>
                 <div className="space-y-4 p-6">
                   {status.kind === "missing" && (
@@ -66,7 +89,7 @@ export default async function CertificatesPage() {
                       </div>
                       <div className="mt-2 h-2 rounded-full bg-mist">
                         <div
-                          className="h-2 rounded-full bg-linear-90 from-iris to-orchid"
+                          className="h-2 rounded-full bg-violet"
                           style={{ width: `${progress * 100}%` }}
                         />
                       </div>
@@ -86,7 +109,7 @@ export default async function CertificatesPage() {
                       <p className="flex items-center gap-2 text-sm font-semibold text-success">
                         <CheckCircle2 className="size-4" aria-hidden />
                         {status.kind === "issued"
-                          ? `Emitido em ${formatDate(c.issuedAt!)}`
+                          ? `Emitido em ${df.date(c.issuedAt!)}`
                           : "Disponível para você"}
                       </p>
                       <form action={claimCertificate.bind(null, c.id)}>

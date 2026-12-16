@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, gte } from "drizzle-orm";
+import { and, asc, eq, gte } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/db";
 import { events } from "@/db/schema";
@@ -23,7 +23,7 @@ export async function getPublicSite() {
       endsAt: events.endsAt,
     })
     .from(events)
-    .where(gte(events.endsAt, new Date()))
+    .where(and(eq(events.status, "published"), gte(events.endsAt, new Date())))
     .orderBy(asc(events.startsAt))
     .limit(8);
   const [byEvent, speakers] = await Promise.all([

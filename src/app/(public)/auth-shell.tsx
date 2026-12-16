@@ -1,20 +1,11 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Logo } from "@/components/logo";
-import { RetinaField } from "@/features/site/components/retina-field";
-import { EventPass } from "@/features/site/components/event-pass";
-import { getPublicSite } from "@/features/site/queries";
+import { Eyepiece } from "./eyepiece";
+import { academyHeading } from "./fonts";
+import "./auth.css";
 
-async function NextEventPass() {
-  const { program } = await getPublicSite();
-  return <EventPass next={program[0]} />;
-}
-
-/**
- * Entrada do portal: fundo claro com o brilho do logo, a credencial do evento à esquerda
- * e o formulário num cartão à direita.
- */
+/** Login e cadastro: a nebulosa da home numa ocular à esquerda e o formulário no papel. */
 export function AuthShell({
   title,
   subtitle,
@@ -25,31 +16,36 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-white">
-      <RetinaField className="absolute inset-0" />
-
-      <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
-        <Logo />
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:text-violet"
-        >
-          <ArrowLeft className="size-4" aria-hidden /> Ver programação
+    <div className={`access-screen ${academyHeading.variable}`}>
+      <header className="access-header">
+        <Logo tone="dark" />
+        <Link href="/#programacao" className="access-back">
+          <ArrowLeft size={16} aria-hidden />
+          <span>
+            Voltar<span className="access-back-detail"> à programação</span>
+          </span>
         </Link>
       </header>
-
-      <main className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-5 pb-12 lg:grid-cols-2 lg:gap-16">
-        <div className="hidden lg:block">
-          <Suspense fallback={<EventPass />}>
-            <NextEventPass />
-          </Suspense>
-        </div>
-        <div className="mx-auto w-full max-w-md rounded-[2rem] bg-white/85 p-8 shadow-xl ring-1 shadow-violet/10 ring-line backdrop-blur sm:p-10">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">{title}</h1>
-          {subtitle && <p className="mt-2 text-ink-soft">{subtitle}</p>}
-          <div className="mt-8">{children}</div>
+      <div className="access-plate">
+        <Eyepiece />
+      </div>
+      <main className="access-paper">
+        <div className="access-form">
+          <h1>{title}</h1>
+          {subtitle && <p className="access-subtitle">{subtitle}</p>}
+          {children}
         </div>
       </main>
+    </div>
+  );
+}
+
+export function AuthFormFallback() {
+  return (
+    <div role="status" className="animate-pulse space-y-4">
+      <span className="sr-only">Carregando formulário…</span>
+      <div className="h-12 rounded-lg bg-mist" />
+      <div className="h-12 rounded-lg bg-mist" />
     </div>
   );
 }

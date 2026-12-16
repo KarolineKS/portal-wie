@@ -34,17 +34,16 @@ export default async function AdminRafflesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Administração"
         title="Sorteios"
-        description="O sorteio usa um gerador aleatório criptográfico e só pode ser feito uma vez. Administradoras não concorrem."
+        description="Cada sorteio é feito uma única vez, com gerador aleatório criptográfico. Concorrem as participantes da turma com acesso ativo que cumprirem os critérios."
       />
-      <div className="grid gap-6 xl:grid-cols-[24rem_1fr]">
-        <Card className="self-start">
-          <h2 className="mb-4 font-display text-lg font-bold">Novo sorteio</h2>
-          <RaffleForm events={eventOptions} />
-        </Card>
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-4">
-          {raffles.length === 0 && <EmptyState title="Nenhum sorteio criado" />}
+          {raffles.length === 0 && (
+            <EmptyState title="Nenhum sorteio criado">
+              Crie ao lado. Ele aparece para as participantes como “Em breve” até você sortear.
+            </EmptyState>
+          )}
           {raffles.map((r) => (
             <RaffleCard
               key={r.id}
@@ -71,6 +70,10 @@ export default async function AdminRafflesPage() {
             />
           ))}
         </div>
+        <Card className="p-5 lg:sticky lg:top-8">
+          <h2 className="mb-4 font-semibold">Novo sorteio</h2>
+          <RaffleForm events={eventOptions} />
+        </Card>
       </div>
     </>
   );

@@ -23,23 +23,32 @@ import { listQuestions, listSpeakersForEvent } from "@/features/speakers/queries
 import { CheckinForm } from "@/features/events/components/checkin-form";
 import { DateTile } from "@/features/events/components/date-tile";
 import { getEvent, hasAttended, listEventMaterials } from "@/features/events/queries";
-import { eventPhase, googleCalendarUrl, isCheckinOpen } from "@/features/events/rules";
+import {
+  checkinWindow,
+  eventPhase,
+  googleCalendarUrl,
+  isCheckinOpen,
+} from "@/features/events/rules";
 import { idSchema } from "@/features/events/schemas";
 import { MaterialList } from "@/features/materials/components/material-list";
 import { MaterialPreview, hasPreview } from "@/features/materials/components/material-previews";
 import { isVideoName } from "@/lib/uploads";
+import { isParticipant } from "@/features/members/access";
 import { requireUser } from "@/lib/dal";
-import { formatEventRange } from "@/lib/dates";
+import { getDateFormat } from "@/lib/timezone";
 
 export const metadata: Metadata = { title: "Aula" };
 
 export default async function EventPage({ params }: PageProps<"/eventos/[id]">) {
+  const df = await getDateFormat();
   const user = await requireUser();
   const id = idSchema.safeParse((await params).id);
   if (!id.success) notFound();
 
   const event = await getEvent(id.data);
   if (!event) notFound();
+  // Palestra em análise: só a organização e a palestrante dela enxergam.
+  if (event.status === "pending" && !(await canManageEvent(user, event.id))) notFound();
 
   const [materials, attended, tasks, speakers, questions] = await Promise.all([
     listEventMaterials(event.id),
@@ -57,6 +66,8 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
   const now = new Date();
   const phase = eventPhase(event, now);
   const checkinAvailable = !!event.checkinCode && isCheckinOpen(event, now) && !attended;
+  const opensLater = !!event.checkinCode && !attended && now < checkinWindow(event).opensAt;
+  const competes = isParticipant(user);
 
   return (
     <article>
@@ -67,23 +78,13 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
         <ArrowLeft className="size-4" aria-hidden /> Agenda
       </Link>
 
-      <header className="relative mt-4 overflow-hidden rounded-3xl bg-night p-6 text-white sm:p-8">
-        <div
-          aria-hidden
-          className="absolute -top-24 -right-20 size-80 rounded-full bg-violet/40 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="absolute -bottom-32 left-10 size-72 rounded-full bg-orchid/20 blur-3xl"
-        />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
-          <DateTile date={event.startsAt} tone="dark" className="w-20" />
+      <header className="mt-4 border-b border-line pb-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+          <DateTile date={event.startsAt} className="w-16" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap gap-2">
               {phase === "live" && <Badge tone="orchid">● Acontecendo agora</Badge>}
-              {phase === "past" && (
-                <span className="text-xs font-semibold text-white/60">Já aconteceu</span>
-              )}
+              {phase === "past" && <Badge>Já aconteceu</Badge>}
               {attended && (
                 <Badge tone="success">
                   <CheckCircle2 className="size-3" aria-hidden /> Presença confirmada
@@ -93,10 +94,11 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
             <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
               {event.title}
             </h1>
-            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-white/75">
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="size-4" aria-hidden />{" "}
-                {formatEventRange(event.startsAt, event.endsAt)}
+                {df.eventRange(event.startsAt, event.endsAt)}
+                <span className="text-ink-faint">({df.zoneName()})</span>
               </span>
               {event.location && (
                 <span className="inline-flex items-center gap-1.5">
@@ -104,9 +106,8 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
                 </span>
               )}
               {event.points > 0 && (
-                <span className="inline-flex items-center gap-1.5 text-gold">
-                  <Star className="size-4 fill-current" aria-hidden /> {event.points} pts pela
-                  presença
+                <span className="inline-flex items-center gap-1.5">
+                  <Star className="size-4" aria-hidden /> {event.points} pts pela presença
                 </span>
               )}
             </p>
@@ -127,7 +128,7 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
                 href={googleCalendarUrl(event)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonClass("glass")}
+                className={buttonClass("secondary")}
               >
                 <CalendarPlus className="size-4" aria-hidden /> Google Agenda
               </a>
@@ -216,7 +217,16 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
               ))}
             </section>
           )}
-          {checkinAvailable && (
+          {competes && opensLater && (
+            <Card className="p-5">
+              <h2 className="font-semibold">Check-in</h2>
+              <p className="mt-1 text-sm text-ink-soft">
+                O código é mostrado durante a aula. O campo para digitar abre aqui às{" "}
+                {df.dateTime(checkinWindow(event).opensAt)}.
+              </p>
+            </Card>
+          )}
+          {competes && checkinAvailable && (
             <Card className="border-violet/30 ring-4 ring-violet/10">
               <h2 className="font-display text-lg font-bold">Marque sua presença</h2>
               <p className="mt-1 mb-4 text-sm text-ink-soft">

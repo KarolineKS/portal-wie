@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { and, eq } from "drizzle-orm";
+import { participantCondition } from "@/features/members/participant-query";
 import { getDb } from "@/db";
-import { pointEntries } from "@/db/schema";
+import { pointEntries, users } from "@/db/schema";
 import { type ActionState, formToObject, fromZodError } from "@/lib/action-state";
 import { requireAdmin } from "@/lib/dal";
 
@@ -24,9 +26,14 @@ export async function adjustPoints(_prev: ActionState, formData: FormData): Prom
   const parsed = adjustSchema.safeParse(values);
   if (!parsed.success) return fromZodError(parsed.error, values);
 
-  await getDb()
-    .insert(pointEntries)
-    .values({ ...parsed.data, createdById: admin.id });
+  const db = getDb();
+  const [target] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.id, parsed.data.userId), participantCondition))
+    .limit(1);
+  if (!target) return { error: "Selecione uma participante da turma.", values };
+  await db.insert(pointEntries).values({ ...parsed.data, createdById: admin.id });
   revalidatePath("/", "layout");
   return { success: "Pontos lançados." };
 }

@@ -53,3 +53,11 @@ export function googleCalendarUrl(event: {
   if (event.description) params.set("details", event.description.slice(0, 1000));
   return `https://calendar.google.com/calendar/render?${params}`;
 }
+
+/** Abertura e fechamento do check-in de um evento. */
+export function checkinWindow(event: Timing) {
+  return {
+    opensAt: new Date(event.startsAt.getTime() - CHECKIN_OPENS_BEFORE_MS),
+    closesAt: new Date(event.endsAt.getTime() + CHECKIN_CLOSES_AFTER_MS),
+  };
+}

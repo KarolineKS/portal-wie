@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getDb } from "@/db";
@@ -10,6 +10,7 @@ export type CurrentUser = {
   id: string;
   name: string;
   email: string;
+  adminParticipant: boolean;
   role: "member" | "speaker" | "admin";
 };
 
@@ -21,9 +22,21 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await readSession();
   if (!session) return null;
   const [user] = await getDb()
-    .select({ id: users.id, name: users.name, email: users.email, role: users.role })
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      role: users.role,
+      adminParticipant: users.adminParticipant,
+    })
     .from(users)
-    .where(eq(users.id, session.userId))
+    .where(
+      and(
+        eq(users.id, session.userId),
+        isNull(users.blockedAt),
+        eq(users.sessionVersion, session.sessionVersion),
+      ),
+    )
     .limit(1);
   return user ?? null;
 });
