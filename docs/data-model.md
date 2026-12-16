@@ -20,7 +20,10 @@ erDiagram
   users { uuid id PK
     text email UK
     text password_hash
-    role role "member | admin" }
+    role role "member | speaker | admin"
+    boolean admin_participant
+    timestamptz blocked_at
+    int session_version }
   events { uuid id PK
     timestamptz starts_at
     timestamptz ends_at

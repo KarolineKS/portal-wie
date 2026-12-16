@@ -40,9 +40,9 @@ Publique de novo a tag anterior. Se a versão com problema rodou uma migration, 
 
 ## Tarefas comuns
 
-**Dar acesso de admin:** Admin → Participantes → Tornar admin. Para a primeira admin, use `pnpm db:seed`.
+**Dar acesso de admin:** Admin → Equipe e participantes → Equipe → Adicionar à equipe, escolhendo **Somente administradora** ou **Administradora e participante**. Para quem já está na lista, troque o papel na própria lista. Para a primeira admin, ou se ninguém consegue entrar como admin, rode `pnpm db:seed --email ana@exemplo.com --participante` (ou `--somente-admin`) com o `.env` do banco certo. Veja [Primeira admin](../README.md#primeira-admin).
 
-**Tirar o acesso de alguém:** remover o papel de admin pelo painel. Para bloquear a conta, hoje é preciso apagar a usuária no banco (veja [tech-debt.md](tech-debt.md)).
+**Tirar o acesso de alguém:** em Admin → Equipe e participantes, clique em **Bloquear** na linha da pessoa. As sessões abertas caem na hora, a conta não entra mais e sai do ranking, do diretório e dos sorteios. **Desbloquear** devolve o acesso com a mesma senha. Para tirar só o papel de admin, troque o papel na lista. Ninguém bloqueia nem rebaixa a própria conta.
 
 **Trocar o `SESSION_SECRET`:** troque a variável e reinicie. Todas as sessões caem e todo mundo entra de novo. Faça isso se o segredo vazar.
 

@@ -6,15 +6,15 @@ Prioridade: **P1** antes de abrir para todas as participantes; **P2** nas próxi
 
 ## Segurança e contas
 
-| Prio | Item                                        | Por quê                                                                            | Caminho sugerido                                                                        |
-| ---- | ------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| P1   | Limite de tentativas no login e no cadastro | Hoje dá para testar senhas sem limite                                              | Contar tentativas por IP e e-mail no Postgres ou num Redis; bloquear por alguns minutos |
-| P1   | Controle de quem pode criar conta           | O cadastro público permite escolher participante ou palestrante                    | Definir com a organização quem pode entrar na turma e quem aprova palestrantes          |
-| P1   | Recuperação de senha esquecida              | A troca já existe no perfil para quem sabe a senha atual                           | Token de uso único com validade curta, enviado por e-mail (Resend, SES)                 |
-| P2   | Sessões no banco                            | Não dá para derrubar a sessão de um dispositivo roubado nem de uma conta bloqueada | Tabela `sessions`; o cookie guarda o id; logout e bloqueio apagam a linha               |
-| P2   | Bloquear e excluir conta pelo painel        | Hoje só pelo banco                                                                 | Coluna `disabled_at`; a DAL recusa contas bloqueadas                                    |
-| P2   | Content-Security-Policy                     | Camada extra contra XSS                                                            | CSP com nonce no `proxy.ts` (guia `content-security-policy` do Next)                    |
-| P3   | Log de auditoria das ações de admin         | Saber quem lançou ponto, sorteou ou apagou                                         | Tabela `audit_log` gravada nas `admin-actions`                                          |
+| Prio | Item                                        | Por quê                                                                                | Caminho sugerido                                                                        |
+| ---- | ------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| P1   | Limite de tentativas no login e no cadastro | Hoje dá para testar senhas sem limite                                                  | Contar tentativas por IP e e-mail no Postgres ou num Redis; bloquear por alguns minutos |
+| P1   | Controle de quem pode criar conta           | O cadastro público permite escolher participante ou palestrante                        | Definir com a organização quem pode entrar na turma e quem aprova palestrantes          |
+| P1   | Recuperação de senha esquecida              | A troca já existe no perfil para quem sabe a senha atual                               | Token de uso único com validade curta, enviado por e-mail (Resend, SES)                 |
+| P2   | Sessões no banco                            | Não dá para derrubar a sessão de um só dispositivo (o bloqueio da conta derruba todas) | Tabela `sessions`; o cookie guarda o id; o logout apaga a linha                         |
+| P2   | Excluir conta pelo painel                   | Bloquear já dá pelo painel; excluir (pedido pela LGPD) só pelo banco                   | Apagar ou anonimizar a usuária e o que ela publicou                                     |
+| P2   | Content-Security-Policy                     | Camada extra contra XSS                                                                | CSP com nonce no `proxy.ts` (guia `content-security-policy` do Next)                    |
+| P3   | Log de auditoria das ações de admin         | Saber quem lançou ponto, sorteou ou apagou                                             | Tabela `audit_log` gravada nas `admin-actions`                                          |
 
 ## Qualidade
 
