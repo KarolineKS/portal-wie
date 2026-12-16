@@ -44,7 +44,9 @@ export async function SidebarUser({ area }: { area: "portal" | "admin" }) {
             <span className="block truncate text-sm font-medium text-ink">{user.name}</span>
             <span className="tabular flex items-center gap-1 text-xs text-ink-soft">
               {user.role === "admin"
-                ? "Administradora"
+                ? user.adminParticipant
+                  ? "Admin e participante"
+                  : "Administradora"
                 : user.role === "speaker"
                   ? "Palestrante"
                   : `${points} pontos`}

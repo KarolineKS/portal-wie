@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { claimCertificate } from "@/features/certificates/actions";
 import { listCertificatesForUser } from "@/features/certificates/queries";
 import { certificateStatus } from "@/features/certificates/rules";
+import { isParticipant } from "@/features/members/access";
 import { requireUser } from "@/lib/dal";
 import { getDateFormat } from "@/lib/timezone";
 
@@ -14,12 +15,15 @@ export const metadata: Metadata = { title: "Certificados" };
 export default async function CertificatesPage() {
   const df = await getDateFormat();
   const user = await requireUser();
-  if (user.role !== "member") {
+  const participates = isParticipant(user);
+  const certificates = await listCertificatesForUser(user.id);
+  const items = participates ? certificates : certificates.filter((c) => c.issuedId);
+  if (!participates && !items.length) {
     return (
       <>
         <PageHeader title="Certificados" />
         <EmptyState
-          title="A equipe não recebe certificado de participação"
+          title="Sua conta está na equipe de organização"
           icon={<Award className="size-6" />}
         >
           {user.role === "admin" ? (
@@ -37,7 +41,6 @@ export default async function CertificatesPage() {
       </>
     );
   }
-  const items = await listCertificatesForUser(user.id);
 
   return (
     <>

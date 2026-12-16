@@ -3,7 +3,9 @@ import { Avatar } from "@/components/ui/avatar";
 import { Card, EmptyState, PageHeader } from "@/components/ui/layout";
 import { TabNav } from "@/components/ui/tabs";
 import { MemberFilter } from "@/features/members/components/member-filter";
+import { AccountAccessControl } from "@/features/members/components/account-access-control";
 import { RoleSelect } from "@/features/members/components/role-select";
+import { isParticipant } from "@/features/members/access";
 import { StaffForm } from "@/features/members/components/staff-form";
 import { listMembersForAdmin } from "@/features/members/queries";
 import { AdjustPointsForm } from "@/features/points/adjust-form";
@@ -12,22 +14,20 @@ import { getDateFormat } from "@/lib/timezone";
 
 export const metadata: Metadata = { title: "Equipe e participantes · Admin" };
 
-const ROLE_LABEL = { admin: "Administradora", speaker: "Palestrante", member: "Participante" };
-
 export default async function AdminMembersPage({ searchParams }: PageProps<"/admin/membros">) {
   const admin = await requireAdmin();
   const tab = (await searchParams).aba === "equipe" ? "equipe" : "participantes";
   const [members, df] = await Promise.all([listMembersForAdmin(), getDateFormat()]);
   const staff = members.filter((m) => m.role !== "member");
   const participants = members
-    .filter((m) => m.role === "member")
+    .filter(isParticipant)
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 
   return (
     <>
       <PageHeader
         title="Equipe e participantes"
-        description="A equipe organiza o programa e não entra no ranking nem nos sorteios. Participantes pontuam e concorrem."
+        description="Gerencie quem organiza o programa e quem participa das aulas, do ranking e dos sorteios."
       />
       <TabNav
         label="Pessoas"
@@ -75,24 +75,37 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
                           {m.email}
                           {m.course && ` · ${m.course}`} · desde {df.date(m.createdAt)}
                         </p>
+                        {m.id !== admin.id && (
+                          <AccountAccessControl
+                            userId={m.id}
+                            name={m.name}
+                            blocked={!!m.blockedAt}
+                          />
+                        )}
                       </div>
                       <p className="tabular w-16 text-right font-semibold">
                         {m.total} <span className="text-xs font-normal text-ink-soft">pts</span>
                       </p>
-                      <RoleSelect userId={m.id} name={m.name} role={m.role} />
+                      <RoleSelect member={m} self={m.id === admin.id} />
                     </li>
                   ))}
                 </ul>
               </>
             )}
           </section>
-          <Card className="p-5 lg:sticky lg:top-8">
-            <h2 className="font-semibold">Lançar pontos</h2>
-            <p className="mt-0.5 mb-4 text-sm text-ink-soft">
-              Para participação fora das aulas: monitoria, divulgação, desafios.
-            </p>
-            <AdjustPointsForm members={participants.map((m) => ({ id: m.id, name: m.name }))} />
-          </Card>
+          <aside className="space-y-4">
+            <Card className="p-5">
+              <h2 className="mb-4 font-semibold">Criar conta</h2>
+              <StaffForm mode="create" />
+            </Card>
+            <Card className="p-5">
+              <h2 className="font-semibold">Lançar pontos</h2>
+              <p className="mt-0.5 mb-4 text-sm text-ink-soft">
+                Para participação fora das aulas: monitoria, divulgação, desafios.
+              </p>
+              <AdjustPointsForm members={participants.map((m) => ({ id: m.id, name: m.name }))} />
+            </Card>
+          </aside>
         </div>
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
@@ -103,12 +116,11 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
                 <div className="min-w-40 flex-1">
                   <p className="truncate font-medium">{m.name}</p>
                   <p className="truncate text-xs text-ink-soft">{m.email}</p>
+                  {m.id !== admin.id && (
+                    <AccountAccessControl userId={m.id} name={m.name} blocked={!!m.blockedAt} />
+                  )}
                 </div>
-                {m.id === admin.id ? (
-                  <span className="w-40 text-sm text-ink-soft">Você · {ROLE_LABEL[m.role]}</span>
-                ) : (
-                  <RoleSelect userId={m.id} name={m.name} role={m.role} />
-                )}
+                <RoleSelect member={m} self={m.id === admin.id} />
               </li>
             ))}
           </ul>

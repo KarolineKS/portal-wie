@@ -31,5 +31,9 @@ describe("registerSchema", () => {
   });
   it("não deixa ninguém se cadastrar como admin", () => {
     expect(registerSchema.safeParse({ ...base, role: "admin" }).success).toBe(false);
+    expect(registerSchema.safeParse({ ...base, role: "admin_member" }).success).toBe(false);
+    expect(registerSchema.parse({ ...base, adminParticipant: true })).not.toHaveProperty(
+      "adminParticipant",
+    );
   });
 });

@@ -25,6 +25,9 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   role: roleEnum("role").notNull().default("member"),
+  adminParticipant: boolean("admin_participant").notNull().default(false),
+  blockedAt: timestamp("blocked_at", { withTimezone: true }),
+  sessionVersion: integer("session_version").notNull().default(0),
   course: text("course"),
   /** Frase curta abaixo do nome, ex.: "Estudante de Eng. Elétrica · IA e robótica". */
   headline: text("headline"),

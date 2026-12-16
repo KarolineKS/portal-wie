@@ -1,22 +1,20 @@
 import { z } from "zod";
 import { emailSchema } from "@/features/auth/schemas";
 
-/** Papéis que a administração dá a alguém da equipe. */
-export const STAFF_ROLES = [
-  {
-    value: "admin",
-    label: "Administradora",
-    hint: "Cadastra eventos, materiais, pontos e a equipe.",
-  },
-  {
-    value: "speaker",
-    label: "Palestrante",
-    hint: "Responde perguntas e gerencia as próprias aulas.",
-  },
-] as const;
+export const accessSchema = z.enum(["member", "admin", "admin_member", "speaker"], {
+  error: "Escolha o papel.",
+});
+
+const accountFields = {
+  name: z.string().trim().min(2, "Informe o nome.").max(120),
+  email: emailSchema,
+  role: accessSchema,
+};
+
+export const newAccountSchema = z.object(accountFields);
 
 export const staffSchema = z.object({
-  name: z.string().trim().min(2, "Informe o nome.").max(120).optional(),
-  email: emailSchema,
-  role: z.enum(["admin", "speaker"], { error: "Escolha o papel." }),
+  ...accountFields,
+  name: accountFields.name.optional(),
+  role: accessSchema.exclude(["member"]),
 });

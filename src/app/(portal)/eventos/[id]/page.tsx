@@ -33,6 +33,7 @@ import { idSchema } from "@/features/events/schemas";
 import { MaterialList } from "@/features/materials/components/material-list";
 import { MaterialPreview, hasPreview } from "@/features/materials/components/material-previews";
 import { isVideoName } from "@/lib/uploads";
+import { isParticipant } from "@/features/members/access";
 import { requireUser } from "@/lib/dal";
 import { getDateFormat } from "@/lib/timezone";
 
@@ -66,7 +67,7 @@ export default async function EventPage({ params }: PageProps<"/eventos/[id]">) 
   const phase = eventPhase(event, now);
   const checkinAvailable = !!event.checkinCode && isCheckinOpen(event, now) && !attended;
   const opensLater = !!event.checkinCode && !attended && now < checkinWindow(event).opensAt;
-  const competes = user.role === "member";
+  const competes = isParticipant(user);
 
   return (
     <article>

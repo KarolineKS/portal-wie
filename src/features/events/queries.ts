@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, count, desc, eq, gt, gte, inArray, isNull, lt, sql } from "drizzle-orm";
+import { participantCondition } from "@/features/members/participant-query";
 import { getDb } from "@/db";
 import { attendances, eventSpeakers, events, materials, users } from "@/db/schema";
 
@@ -160,6 +161,6 @@ export async function listMembersWithAttendance(eventId: string) {
     })
     .from(users)
     .leftJoin(attendances, and(eq(attendances.userId, users.id), eq(attendances.eventId, eventId)))
-    .where(eq(users.role, "member"))
+    .where(participantCondition)
     .orderBy(asc(users.name));
 }

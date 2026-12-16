@@ -35,7 +35,7 @@ export default async function AdminRafflesPage() {
     <>
       <PageHeader
         title="Sorteios"
-        description="Cada sorteio é feito uma única vez, com gerador aleatório criptográfico. A equipe não concorre."
+        description="Cada sorteio é feito uma única vez, com gerador aleatório criptográfico. Concorrem as participantes da turma com acesso ativo que cumprirem os critérios."
       />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-4">

@@ -23,6 +23,7 @@ import { eventPhase, isCheckinOpen } from "@/features/events/rules";
 import { materialHref } from "@/features/materials/components/material-list";
 import { getPointHistory, getUserPoints, getUserRank } from "@/features/points/queries";
 import { listRaffles } from "@/features/raffles/queries";
+import { isParticipant } from "@/features/members/access";
 import { requireUser } from "@/lib/dal";
 import { getDateFormat } from "@/lib/timezone";
 
@@ -43,8 +44,7 @@ export default async function DashboardPage() {
   const now = new Date();
   const [next, ...later] = upcoming;
   const openRaffle = raffles.find((r) => !r.drawnAt);
-  // A equipe organiza: não pontua nem concorre, então o painel dela não mostra isso.
-  const competes = user.role === "member";
+  const competes = isParticipant(user);
 
   return (
     <>
@@ -70,7 +70,11 @@ export default async function DashboardPage() {
       />
 
       {next ? (
-        <NextEvent event={{ ...next, attended: attended.has(next.id) }} now={now} />
+        <NextEvent
+          event={{ ...next, attended: attended.has(next.id) }}
+          participates={competes}
+          now={now}
+        />
       ) : (
         <EmptyState title="Nenhum evento marcado por enquanto" icon={<CalendarDays />}>
           Assim que a organização publicar o próximo evento, ele aparece aqui.
@@ -195,8 +199,10 @@ export default async function DashboardPage() {
 /** Próximo evento: a única peça em destaque do painel, sem efeitos, com a ação principal. */
 async function NextEvent({
   event,
+  participates,
   now,
 }: {
+  participates: boolean;
   event: {
     id: string;
     title: string;
@@ -211,7 +217,7 @@ async function NextEvent({
 }) {
   const df = await getDateFormat();
   const live = eventPhase(event, now) === "live";
-  const canCheckIn = isCheckinOpen(event, now) && !event.attended;
+  const canCheckIn = participates && isCheckinOpen(event, now) && !event.attended;
   return (
     <section
       aria-label="Próximo evento"

@@ -4,23 +4,23 @@ import { useActionState, useRef, useState } from "react";
 import { Field, FormMessage } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { fieldDefault } from "@/lib/action-state";
-import { addStaff, type StaffState } from "../admin-actions";
-import { STAFF_ROLES } from "../schemas";
+import { saveAccount, type StaffState } from "../admin-actions";
+import { ROLE_CHOICES } from "../access";
 
 /** Adiciona uma administradora ou palestrante pelo e-mail. */
-export function StaffForm() {
+export function StaffForm({ mode = "staff" }: { mode?: "create" | "staff" }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [state, action] = useActionState(async (prev: StaffState, fd: FormData) => {
-    const result = await addStaff(prev, fd);
+    const result = await saveAccount(mode, prev, fd);
     if (result.success) formRef.current?.reset();
     return result;
   }, {} as StaffState);
   const e = state.fieldErrors ?? {};
-  const role = fieldDefault(state, "role") ?? "admin";
+  const role = fieldDefault(state, "role") ?? (mode === "create" ? "member" : "admin");
 
   return (
     <div className="space-y-4">
-      <form ref={formRef} action={action} className="grid gap-4 sm:grid-cols-2">
+      <form ref={formRef} action={action} className="grid gap-4">
         <Field
           label="E-mail"
           name="email"
@@ -35,13 +35,14 @@ export function StaffForm() {
           name="name"
           autoComplete="off"
           defaultValue={fieldDefault(state, "name")}
-          hint="Só para quem ainda não tem conta."
+          required={mode === "create"}
+          hint={mode === "staff" ? "Só para quem ainda não tem conta." : undefined}
           errors={e.name}
         />
-        <fieldset className="sm:col-span-2">
+        <fieldset>
           <legend className="text-sm font-medium">Papel</legend>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {STAFF_ROLES.map((r) => (
+          <div className="mt-2 grid gap-2">
+            {ROLE_CHOICES.filter((r) => mode === "create" || r.value !== "member").map((r) => (
               <label
                 key={r.value}
                 className="flex cursor-pointer gap-3 rounded-lg border border-line p-3 has-checked:border-violet has-checked:bg-violet/5"
@@ -61,8 +62,10 @@ export function StaffForm() {
             ))}
           </div>
         </fieldset>
-        <div className="flex items-center gap-3 sm:col-span-2">
-          <SubmitButton pendingLabel="Adicionando…">Adicionar à equipe</SubmitButton>
+        <div className="flex items-center gap-3">
+          <SubmitButton pendingLabel="Salvando…">
+            {mode === "create" ? "Criar conta" : "Adicionar à equipe"}
+          </SubmitButton>
         </div>
       </form>
 

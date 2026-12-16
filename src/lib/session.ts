@@ -7,10 +7,10 @@ import { env } from "@/lib/env";
 export const SESSION_COOKIE = "wie_session";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 14; // 14 dias
 
-export type SessionData = { userId: string };
+export type SessionData = { userId: string; sessionVersion: number };
 
-export async function createSession(userId: string) {
-  const sealed = await sealData({ userId } satisfies SessionData, {
+export async function createSession(userId: string, sessionVersion = 0) {
+  const sealed = await sealData({ userId, sessionVersion } satisfies SessionData, {
     password: env().SESSION_SECRET,
     ttl: MAX_AGE_SECONDS,
   });
@@ -33,7 +33,7 @@ export async function readSession(): Promise<SessionData | null> {
       password: env().SESSION_SECRET,
       ttl: MAX_AGE_SECONDS,
     });
-    return data.userId ? { userId: data.userId } : null;
+    return data.userId ? { userId: data.userId, sessionVersion: data.sessionVersion ?? 0 } : null;
   } catch {
     return null;
   }

@@ -18,7 +18,13 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   if (!parsed.success) return fromZodError(parsed.error, echo);
 
   const [user] = await getDb()
-    .select({ id: users.id, role: users.role, passwordHash: users.passwordHash })
+    .select({
+      id: users.id,
+      role: users.role,
+      passwordHash: users.passwordHash,
+      blockedAt: users.blockedAt,
+      sessionVersion: users.sessionVersion,
+    })
     .from(users)
     .where(eq(users.email, parsed.data.email))
     .limit(1);
@@ -26,7 +32,9 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   const ok = await verifyPassword(parsed.data.password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok) return { error: "E-mail ou senha incorretos.", values: echo };
 
-  await createSession(user.id);
+  if (user.blockedAt)
+    return { error: "Seu acesso está bloqueado. Fale com a organização.", values: echo };
+  await createSession(user.id, user.sessionVersion);
   // Sem destino pedido, cada papel começa na sua área.
   const home =
     user.role === "admin" ? "/admin" : user.role === "speaker" ? "/palestrante" : "/painel";

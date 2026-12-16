@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { type ActionState, fromZodError } from "@/lib/action-state";
+import { isParticipant } from "@/features/members/access";
 import { requireUser } from "@/lib/dal";
 import { recordAttendance } from "@/features/points/service";
 import { getEvent } from "./queries";
@@ -14,6 +15,7 @@ export async function checkIn(
   formData: FormData,
 ): Promise<ActionState> {
   const user = await requireUser();
+  if (!isParticipant(user)) return { error: "O check-in é exclusivo para participantes da turma." };
   const id = idSchema.safeParse(eventId);
   if (!id.success) return { error: "Evento inválido." };
 
@@ -32,6 +34,7 @@ export async function checkIn(
   }
 
   const created = await recordAttendance(user.id, event, "code");
+  if (created === null) return { error: "Esta conta não participa da turma." };
   revalidatePath("/", "layout");
   return created
     ? { success: `Presença confirmada! +${event.points} pontos.` }

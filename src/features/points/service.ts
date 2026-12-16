@@ -1,7 +1,8 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
+import { participantCondition } from "@/features/members/participant-query";
 import { getDb } from "@/db";
-import { attendances, pointEntries } from "@/db/schema";
+import { attendances, pointEntries, users } from "@/db/schema";
 
 type EventRef = { id: string; title: string; points: number };
 
@@ -13,6 +14,12 @@ export async function recordAttendance(
   createdById?: string,
 ) {
   return getDb().transaction(async (tx) => {
+    const [member] = await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.id, userId), participantCondition))
+      .for("share");
+    if (!member) return null;
     const inserted = await tx
       .insert(attendances)
       .values({ userId, eventId: event.id, method })

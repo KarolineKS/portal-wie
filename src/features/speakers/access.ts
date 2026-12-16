@@ -16,7 +16,7 @@ export async function isSpeakerOf(userId: string, eventId: string) {
 }
 
 /** Admin, ou palestrante deste evento. */
-export async function canManageEvent(user: CurrentUser, eventId: string) {
+export async function canManageEvent(user: Pick<CurrentUser, "id" | "role">, eventId: string) {
   return (
     user.role === "admin" || (user.role === "speaker" && (await isSpeakerOf(user.id, eventId)))
   );
@@ -33,7 +33,10 @@ export async function requireEventManager(eventId: string) {
  * Quem pode corrigir as entregas de uma atividade: admin sempre; palestrante só
  * quando a atividade é de uma aula dela. Atividades sem aula ficam com a organização.
  */
-export async function canReviewActivity(user: CurrentUser, activity: { eventId: string | null }) {
+export async function canReviewActivity(
+  user: Pick<CurrentUser, "id" | "role">,
+  activity: { eventId: string | null },
+) {
   if (user.role === "admin") return true;
   if (user.role !== "speaker" || !activity.eventId) return false;
   return isSpeakerOf(user.id, activity.eventId);

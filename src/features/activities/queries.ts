@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { participantCondition } from "@/features/members/participant-query";
 import { getDb } from "@/db";
 import { activities, events, submissions, users } from "@/db/schema";
 
@@ -122,6 +123,6 @@ export async function countPendingSubmissions() {
 }
 
 export async function countMembers() {
-  const [row] = await getDb().select({ n: count() }).from(users).where(eq(users.role, "member"));
+  const [row] = await getDb().select({ n: count() }).from(users).where(participantCondition);
   return row?.n ?? 0;
 }

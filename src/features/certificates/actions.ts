@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { isParticipant } from "@/features/members/access";
 import { requireUser } from "@/lib/dal";
 import { issueCertificate } from "./issue";
 import { countCertificateAttendance, getCertificate, listCertificatesForUser } from "./queries";
@@ -24,7 +25,7 @@ export async function claimCertificate(certificateId: string) {
   });
 
   if (status.kind === "issued") redirect(`/api/certificados/${status.issuedId}`);
-  if (status.kind !== "eligible") redirect("/certificados");
+  if (!isParticipant(user) || status.kind !== "eligible") redirect("/certificados");
 
   const issuedId = await issueCertificate(id, user.id, false);
   revalidatePath("/certificados");

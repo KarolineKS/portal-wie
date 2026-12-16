@@ -1,28 +1,33 @@
 "use client";
 
 import { Select } from "@/components/ui/select";
+import { accessChoice, ROLE_CHOICES, type MemberAccess } from "../access";
 import { setRole } from "../admin-actions";
 
-const ROLES = [
-  { value: "member", label: "Participante" },
-  { value: "speaker", label: "Palestrante" },
-  { value: "admin", label: "Administradora" },
-] as const;
-
-/** Mudar a opção já salva. Pede confirmação antes de dar ou tirar acesso de admin. */
-export function RoleSelect({ userId, name, role }: { userId: string; name: string; role: string }) {
+/** Administradoras podem mudar a própria participação e manter acesso à gestão. */
+export function RoleSelect({
+  member,
+  self,
+}: {
+  member: MemberAccess & { id: string; name: string };
+  self: boolean;
+}) {
+  const role = accessChoice(member);
+  const options = self
+    ? ROLE_CHOICES.filter((r) => r.value === "admin" || r.value === "admin_member")
+    : [...ROLE_CHOICES];
   return (
-    <form action={setRole.bind(null, userId)} className="w-44">
+    <form action={setRole.bind(null, member.id)} className="w-56 max-w-full">
       <Select
+        key={role}
         name="role"
-        aria-label={`Papel de ${name}`}
+        aria-label={self ? "Seu papel na turma" : `Papel de ${member.name}`}
         defaultValue={role}
-        options={[...ROLES]}
+        options={options}
         onChange={(next, input) => {
-          const touchesAdmin = next === "admin" || role === "admin";
-          const label = ROLES.find((r) => r.value === next)?.label;
-          if (touchesAdmin && !window.confirm(`Mudar o acesso de ${name} para "${label}"?`)) {
-            return false;
+          if (next.startsWith("admin") !== role.startsWith("admin")) {
+            const label = options.find((r) => r.value === next)?.label;
+            if (!window.confirm(`Mudar o acesso de ${member.name} para "${label}"?`)) return false;
           }
           input.form?.requestSubmit();
         }}
