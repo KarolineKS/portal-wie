@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Entrar" };
 
 export default function LoginPage() {
   return (
-    <AuthShell title="Bem-vinda de volta" subtitle="Entre para ver suas aulas e seus pontos.">
+    <AuthShell title="Entrar no portal" subtitle="Acesse suas aulas, atividades e certificados.">
       <Suspense fallback={<AuthFormFallback />}>
         <LoginForm />
       </Suspense>

@@ -1,5 +1,4 @@
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
-import { Barlow_Semi_Condensed } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Avatar } from "@/components/ui/avatar";
@@ -10,17 +9,12 @@ import { ChannelStage } from "@/features/site/components/channel-stage";
 import { ImageLab } from "@/features/site/components/image-lab";
 import { ParticipantGuide } from "@/features/site/components/participant-guide";
 import "./edition.css";
+import { academyHeading } from "./fonts";
 import { InstagramIcon, WhatsappIcon } from "@/features/site/components/social-links";
 import { SITE } from "@/features/site/config";
 import { getPublicSite } from "@/features/site/queries";
 import { SpeakerChips } from "@/features/speakers/components/speaker-card";
 import { getDateFormat } from "@/lib/timezone";
-
-const headings = Barlow_Semi_Condensed({
-  weight: "600",
-  subsets: ["latin"],
-  variable: "--academy-heading",
-});
 
 const FAQ = [
   { q: "Quem pode participar?", a: SITE.audience },
@@ -44,10 +38,10 @@ const FAQ = [
 
 export default function HomePage() {
   return (
-    <div className={`edition ${headings.variable}`}>
+    <div className={`edition ${academyHeading.variable}`}>
       <header className="edition-header">
         <div className="edition-width edition-header-line">
-          <Logo />
+          <Logo tone="dark" />
           <nav aria-label="Seções da página" className="edition-nav">
             <a href="#sobre">A Academy</a>
             <a href="#programacao">Programação</a>
@@ -64,10 +58,12 @@ export default function HomePage() {
       </header>
       <main>
         <ChannelStage>
-          <h1 id="academy-title">Visão computacional na prática</h1>
+          <h1 id="academy-title">
+            Visão computacional <em>na prática.</em>
+          </h1>
           <p>
-            Aulas e exercícios de processamento de imagens para mulheres de Elétrica, Computação e
-            áreas afins.
+            Aprenda a ler, filtrar e transformar imagens. Um curso do IEEE WIE para mulheres de
+            Elétrica, Computação e áreas afins.
           </p>
           <div className="cover-actions">
             <Link href="/cadastro">
@@ -175,7 +171,7 @@ async function NextClass() {
         {df.day(next.startsAt)} {df.monthShort(next.startsAt)}
       </span>
       <span className="min-w-0 text-sm">
-        <span className="block text-ink-soft">Próxima aula</span>
+        <span className="block">Próxima aula</span>
         <span className="block truncate font-medium group-hover:underline">{next.title}</span>
       </span>
     </a>

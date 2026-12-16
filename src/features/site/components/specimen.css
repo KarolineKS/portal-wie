@@ -1,0 +1,79 @@
+/* Foto da nebulosa com troca de canais: usada na home e nas telas de acesso. */
+.channel-mask {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transition: background-color 220ms ease-out;
+}
+.specimen-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 0.8rem 0 0.25rem;
+  border-top: 1px solid #4d444e;
+}
+.specimen-title strong,
+.specimen-title a {
+  display: block;
+}
+.specimen-title strong {
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+.specimen-title a,
+.channel-controls legend {
+  color: #bfb6c4;
+  font-size: 0.72rem;
+}
+.specimen-title a:hover {
+  text-decoration: underline;
+}
+.channel-controls legend {
+  margin-bottom: 0.25rem;
+}
+.channel-controls > div {
+  display: flex;
+  gap: 0.24rem;
+}
+.channel-controls label {
+  display: grid;
+  position: relative;
+  min-width: 2.2rem;
+  min-height: 2.2rem;
+  padding-inline: 0.38rem;
+  place-items: center;
+  border: 1px solid #675d70;
+  border-radius: 0.3rem;
+  font:
+    0.73rem var(--font-mono-face),
+    monospace;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+.channel-controls input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.channel-controls label:hover {
+  border-color: #a99bb6;
+}
+.channel-controls label:has(:checked) {
+  background: #dfcef4;
+  color: #22172d;
+  border-color: #dfcef4;
+}
+.channel-controls label:has(:focus-visible) {
+  outline: 2px solid #f6d59e;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .channel-mask,
+  .channel-controls label {
+    transition: none;
+  }
+}

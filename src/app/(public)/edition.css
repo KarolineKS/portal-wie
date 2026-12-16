@@ -1,8 +1,8 @@
 .edition {
-  --paper: #fbfaf7;
+  --paper: #faf9f5;
   --carbon: #211d26;
-  --plum: #332c3a;
-  --lilac: #eeebf0;
+  --plum: #332846;
+  --lilac: #eee8f7;
   --rule-ink: #c5bec6;
   background: var(--paper);
   color: var(--carbon);
@@ -24,8 +24,8 @@
 }
 .edition-header,
 .edition-cover {
-  background: var(--paper);
-  color: var(--carbon);
+  background: #151318;
+  color: #faf7ff;
 }
 .edition-header-line,
 .edition-access,
@@ -43,13 +43,13 @@
 .edition-header-line {
   justify-content: space-between;
   gap: 1rem;
-  min-height: 4.25rem;
-  border-bottom: 1px solid var(--rule-ink);
+  min-height: 4.8rem;
+  border-bottom: 1px solid #3b353f;
 }
 .edition-nav {
   gap: clamp(1rem, 3vw, 2.4rem);
   font-size: 0.91rem;
-  color: #50485a;
+  color: #ded6e5;
 }
 .edition-access {
   gap: 1.15rem;
@@ -68,92 +68,90 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.65rem 1rem;
-  border: 1px solid var(--rule-ink);
-  border-radius: 0.35rem;
+  border: 1px solid #766c80;
+  border-radius: 3rem;
 }
+/* O fundo da fotografia se dissolve na margem da capa. */
 .cover-spread {
   display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
   align-items: center;
-  gap: 3rem;
-  padding-block: clamp(2rem, 4.5vw, 4.5rem);
+  column-gap: clamp(1rem, 3vw, 3.5rem);
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+}
+.cover-copy {
+  position: relative;
+  z-index: 1;
 }
 .edition-cover h1 {
-  font-size: clamp(3.9rem, 6.6vw, 6rem);
   max-width: 12ch;
-  line-height: 0.98;
+  font-size: clamp(4rem, 6.8vw, 6.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.042em;
+}
+.edition-cover h1 em {
+  display: block;
+  margin-top: 0.09em;
+  color: #d9c5fb;
+  font:
+    italic 400 0.92em/0.99 Georgia,
+    serif;
+  letter-spacing: -0.065em;
 }
 .cover-copy > p {
-  margin-top: 1.5rem;
   max-width: 38ch;
-  color: #534d59;
-  font-size: 1.1rem;
+  margin-top: 1.65rem;
+  color: #e3dfe5;
+  font-size: clamp(1rem, 1.45vw, 1.17rem);
   line-height: 1.55;
 }
 .cover-actions {
   flex-wrap: wrap;
-  gap: 1.25rem;
+  gap: 1.4rem;
   margin-top: 1.7rem;
-  font-size: 0.94rem;
+  font-size: 0.96rem;
   font-weight: 600;
 }
 .cover-actions a:first-child {
   display: inline-flex;
-  gap: 0.65rem;
   align-items: center;
-  border-radius: 0.3rem;
-  padding: 0.85rem 1.1rem;
-  background: #593a7b;
-  color: white;
+  gap: 0.9rem;
+  min-height: 3rem;
+  padding: 0.72rem 1.25rem;
+  border-radius: 3rem;
+  color: #261930;
+  background: #dec9ff;
+}
+.cover-actions a:first-child:hover {
+  background: #edddff;
 }
 .cover-actions a:last-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   text-decoration: underline;
+  text-decoration-color: #897d96;
   text-underline-offset: 5px;
 }
 .cover-experiment {
   min-width: 0;
-  background: #000;
-  padding: clamp(1rem, 2vw, 2rem);
-  border-radius: 4px;
 }
 .channel-plate {
   position: relative;
-  width: min(83%, 27rem);
-  margin: auto;
-  aspect-ratio: 952/790;
+  aspect-ratio: 1.32;
   isolation: isolate;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: #0c0a0d;
+  mask-image: radial-gradient(ellipse 76% 85% at 52% 50%, black 50%, transparent 86%);
 }
 .channel-plate img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  mix-blend-mode: screen;
+  object-fit: cover;
+  object-position: 50% 49%;
 }
-.cover-experiment figcaption {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  margin: 1.4rem auto 0;
-  width: min(95%, 28rem);
-  border-top: 1px solid #545058;
-  padding: 0.85rem 0.1rem 0;
-  font-size: 0.8rem;
-  color: #e6dfeb;
-}
-.cover-experiment input {
-  min-width: 2.5rem;
-  flex: 1;
-  accent-color: #d6b6ef;
-  cursor: ew-resize;
-  height: 1.7rem;
-}
-.cover-experiment output {
-  font:
-    0.78rem var(--font-mono-face),
-    monospace;
-  min-width: 4ch;
-  text-align: right;
+.edition-cover :focus-visible,
+.edition-header :focus-visible {
+  outline-color: #f6d59e;
 }
 .about-band {
   background: var(--lilac);
@@ -167,12 +165,12 @@
   gap: clamp(2rem, 7vw, 7rem);
 }
 .about-spread {
-  padding-block: clamp(2rem, 4vw, 3.25rem);
+  padding-block: clamp(2.5rem, 5vw, 4.75rem);
   align-items: baseline;
 }
 .about-copy p {
-  max-width: 58ch;
-  font-size: 1.08rem;
+  max-width: 54ch;
+  font-size: clamp(1.08rem, 1.65vw, 1.4rem);
   line-height: 1.55;
 }
 .agenda-spread {
@@ -184,7 +182,10 @@
   border-bottom: 1px solid var(--rule-ink);
 }
 .agenda-empty {
-  padding: 1.45rem 0;
+  padding: clamp(1.45rem, 3.4vw, 2.6rem);
+  border: 0;
+  border-left: 0.25rem solid #8a6da3;
+  background: #efe9f1;
 }
 .agenda-empty h3 {
   font-size: clamp(1.4rem, 2.3vw, 2rem);
@@ -417,7 +418,8 @@
     padding-block: 2.2rem 1.3rem;
   }
   .edition-cover h1 {
-    font-size: clamp(2.65rem, 9.4vw, 4.8rem);
+    font-size: clamp(3.1rem, 11.3vw, 5rem);
+    max-width: 14ch;
   }
   .cover-copy > p {
     margin-top: 0.9rem;
@@ -427,9 +429,9 @@
     margin-top: 1rem;
   }
   .channel-plate {
-    width: min(75%, 21rem);
+    aspect-ratio: 1.78;
   }
-  .cover-experiment figcaption {
+  .cover-experiment {
     margin-top: 0.65rem;
   }
   .about-spread,
@@ -502,7 +504,7 @@
     grid-row: 2;
     justify-content: space-between;
     gap: 0.35rem;
-    border-top: 1px solid var(--rule-ink);
+    border-top: 1px solid #3b353f;
     margin-top: 0.65rem;
     font-size: 0.82rem;
   }
